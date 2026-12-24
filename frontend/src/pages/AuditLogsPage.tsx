@@ -105,7 +105,7 @@ export default function AuditLogsPage() {
           { title: 'Chi tiết', key: 'details', render: (_, row) => <span style={{ display: 'inline-block', maxWidth: 380, whiteSpace: 'normal' }}>{describeAudit(row)}</span> },
           { title: 'Kết quả', dataIndex: 'result', render: (value: AuditResult) => <Tag color={resultTags[value]?.color}>{resultTags[value]?.label ?? value}</Tag> },
           { title: 'IP', dataIndex: 'ip_address', render: (value: string | null) => value ?? '—' },
-          { title: '', key: 'open', render: (_, row) => <RowButton icon={<EyeOutlined aria-hidden />} onClick={() => setSelected(row)}>Xem</RowButton> },
+          { title: 'Thao tác', key: 'actions', render: (_, row) => <RowButton icon={<EyeOutlined aria-hidden />} onClick={() => setSelected(row)}>Xem</RowButton> },
         ]} />
     </Card>
     <Drawer title="Chi tiết nhật ký" open={!!selected} onClose={() => setSelected(undefined)} size={560} destroyOnHidden>{selected && <Descriptions bordered column={1} items={[

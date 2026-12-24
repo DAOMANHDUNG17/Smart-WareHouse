@@ -1,4 +1,4 @@
-import { Alert, Button, Empty, Space, Spin, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Empty, Grid, Space, Spin, Table, Tag, Typography } from 'antd';
 import type { ButtonProps, TableProps } from 'antd';
 import { ArrowDownOutlined, ArrowUpOutlined, CheckCircleOutlined, PauseCircleOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ReactNode } from 'react';
@@ -25,10 +25,12 @@ export function MovementTag({ type }: { type: 'IN' | 'OUT' }) { return <Tag clas
 export function ExactNumber({ value, unit }: { value: string; unit?: string }) { return <span className="exact-number">{integer(value)}{unit && <small> {unit}</small>}</span>; }
 export function IdText({ value }: { value: string }) { return <Typography.Text className="id-text" copyable={{ text: value }}>{value}</Typography.Text>; }
 export function RefreshButton({ onClick, loading }: { onClick: () => void; loading?: boolean }) { return <Button icon={<ReloadOutlined aria-hidden />} onClick={onClick} loading={loading}>Làm mới</Button>; }
-export function DataTable<T extends object>({ page, loading, onPage, ...props }: Omit<TableProps<T>, 'pagination'> & {
+/** Keeps the column keyed 'actions' in view while the rest of the table scrolls. On phones it would cover the data instead. */
+export function DataTable<T extends object>({ page, loading, onPage, columns, ...props }: Omit<TableProps<T>, 'pagination'> & {
   page?: Page<T>; onPage: (page: number, limit: number) => void;
 }) {
-  return <Table<T> {...props} className={['data-table', props.className].filter(Boolean).join(' ')} loading={loading} dataSource={page?.data ?? []} size="middle" scroll={{ x: 'max-content' }}
+  const pinned = Grid.useBreakpoint().md;
+  return <Table<T> {...props} columns={columns?.map(column => pinned && column.key === 'actions' ? { ...column, fixed: 'end' as const } : column)} className={['data-table', props.className].filter(Boolean).join(' ')} loading={loading} dataSource={page?.data ?? []} size="middle" scroll={{ x: 'max-content' }}
     locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có dữ liệu phù hợp" /> }}
     pagination={{ current: page?.pagination.page ?? 1, pageSize: page?.pagination.limit ?? 20,
       total: page?.pagination.total ?? 0, showSizeChanger: true, pageSizeOptions: [10,20,50,100],

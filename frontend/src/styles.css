@@ -198,4 +198,4 @@ h1, h2, h3 { color: var(--sw-heading); }
 }
 
 /* Audit log: failed / denied entries stand out. */
-.audit-row-alert > td { background: #fff6f0; }
+.ant-table-wrapper .audit-row-alert:not(:hover) > td.ant-table-cell { background: #fff6f0; }

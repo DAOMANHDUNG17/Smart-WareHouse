@@ -57,6 +57,20 @@ test('VIEWER reads history, paginates, filters, opens snapshots and copies full 
   expect(posts).toBe(0);
 });
 
+test('the action column stays in view on a laptop and scrolls with the data on a phone', async ({ page }) => {
+  await session(page, 'VIEWER');
+  await page.route('**/api/transactions**', route => route.fulfill({ json: { data: [row], count: 1, pagination: { page: 1, limit: 20, total: 1, totalPages: 1 } } }));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/transactions');
+  const action = page.getByRole('button', { name: 'Chi tiết', exact: true });
+  await expect(action).toBeInViewport({ ratio: 1 });
+  await action.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(action).not.toBeInViewport();
+});
+
 test('ADMIN filters OUT, inactive point and Vietnam dates, then resets filters', async ({ page }) => {
   await session(page, 'ADMIN');
   let last = new URLSearchParams();
