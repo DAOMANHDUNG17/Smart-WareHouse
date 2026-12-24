@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { setupApiDocs } from './api-docs';
 import { AppModule } from './app.module';
+import { RealtimeAdapter } from './realtime/realtime.adapter';
 
 const localOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
 const hostnamePattern =
@@ -54,6 +55,7 @@ export async function bootstrap() {
     app.enableShutdownHooks();
     app.setGlobalPrefix('api');
     app.enableCors({ origin: origins });
+    app.useWebSocketAdapter(new RealtimeAdapter(app, origins));
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,

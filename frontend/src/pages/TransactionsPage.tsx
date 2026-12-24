@@ -31,12 +31,12 @@ export default function TransactionsPage() {
   const settled = useDebounced(query);
   const [dates, setDates] = useState<[Dayjs | null, Dayjs | null] | null>(null);
   const [selected, setSelected] = useState<DatabaseTransaction>();
-  const points = useResource(useCallback(signal => listDatabaseScanPoints({ signal }), []));
+  const points = useResource(useCallback(signal => listDatabaseScanPoints({ signal }), []), { topics: ['scanPoints'] });
   const uuid = settled.transactionId?.trim();
   const validUuid = !uuid || uuidPattern.test(uuid);
   const list = useResource(useCallback(signal => validUuid ? listDatabaseTransactions({
     ...settled, transactionId: uuid || undefined, productId: settled.productId?.trim() || undefined,
-  }, { signal }) : Promise.resolve({ data: [], count: 0, pagination: { page: 1, limit: settled.limit ?? 20, total: 0, totalPages: 0 } }), [settled, uuid, validUuid]));
+  }, { signal }) : Promise.resolve({ data: [], count: 0, pagination: { page: 1, limit: settled.limit ?? 20, total: 0, totalPages: 0 } }), [settled, uuid, validUuid]), { topics: ['stock'] });
   const filter = (values: Partial<TransactionsQuery>) => setQuery(current => ({ ...current, ...values, page: 1 }));
   function reset() { setQuery({ page: 1, limit: query.limit ?? 20 }); setDates(null); }
   async function copyUuid(value: string) {

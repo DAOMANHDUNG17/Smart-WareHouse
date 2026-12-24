@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Avatar, Breadcrumb, Button, Drawer, Dropdown, Layout, Menu, Space, Tooltip } from 'antd';
 import { AppstoreOutlined, ArrowRightOutlined, HomeOutlined, DatabaseOutlined, DownOutlined,
   EnvironmentOutlined, HistoryOutlined, LeftOutlined, LogoutOutlined, MenuUnfoldOutlined, ReloadOutlined, RightOutlined,
@@ -11,11 +11,15 @@ import { errorMessage } from '../lib/format';
 import { useAssignedScanPoints } from '../hooks/useAssignedScanPoints';
 import { AssignedScanPointsProvider } from '../components/AssignedScanPointsProvider';
 import { ConnectionBanner } from '../components/ConnectionBanner';
+import { startRealtime } from '../lib/realtime';
 
 const COLLAPSE_KEY = 'sw-sidebar-collapsed';
 function readCollapsed() { try { return localStorage.getItem(COLLAPSE_KEY) === '1'; } catch { return false; } }
 
 export function AppLayout() {
+  const { user, refresh } = useAuth();
+  // Re-read the profile when an ADMIN changes this account, so new permissions or a lock apply at once.
+  useEffect(() => startRealtime(() => { void refresh(); }), [user?.user_id, user?.role, refresh]);
   return <AssignedScanPointsProvider><AppLayoutContent /></AssignedScanPointsProvider>;
 }
 

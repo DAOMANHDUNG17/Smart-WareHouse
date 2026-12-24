@@ -18,7 +18,7 @@ export default function DashboardPage() {
   const [range, setRange] = useState({ from: dayjs(utcToday()).subtract(29,'day').format('YYYY-MM-DD'), to: utcToday() });
   const [granularity, setGranularity] = useState<'day'|'month'>('day');
   const [topPage, setTopPage] = useState({ page: 1, limit: 5 });
-  const dashboard = useResource(useCallback(signal => getDashboard({ ...range, granularity, ...topPage }, { signal }), [range, granularity, topPage]));
+  const dashboard = useResource(useCallback(signal => getDashboard({ ...range, granularity, ...topPage }, { signal }), [range, granularity, topPage]), { topics: ['stock', 'products', 'units'] });
   const data = dashboard.data?.summary;
   const reload = dashboard.reload;
   return <div className="page-enter">

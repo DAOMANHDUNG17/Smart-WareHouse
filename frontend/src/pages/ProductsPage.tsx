@@ -31,9 +31,11 @@ export default function ProductsPage() {
   const editMutation = useMutation();
   const editUnitMutation = useMutation();
   const isBaseUnit = Form.useWatch('is_base_unit', unitForm);
-  const list = useResource(useCallback(signal => listDatabaseProducts({ signal }), []));
+  // An edit is saved as the difference from the loaded row, so that row must not change underneath the form.
+  const live = { topics: ['products', 'units'], paused: editingProduct || !!editingUnit } as const;
+  const list = useResource(useCallback(signal => listDatabaseProducts({ signal }), []), live);
   const units = useResource(useCallback(signal => selected
-    ? listDatabaseProductUnits({ signal }) : Promise.resolve(undefined), [selected]));
+    ? listDatabaseProductUnits({ signal }) : Promise.resolve(undefined), [selected]), live);
 
   const filtered = useMemo(() => (list.data?.data ?? []).filter(product =>
     !query || `${product.product_id} ${product.product_name}`.toLowerCase().includes(query),

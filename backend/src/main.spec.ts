@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
 import { IsInt } from 'class-validator';
 import { bootstrap } from './main';
+import { RealtimeAdapter } from './realtime/realtime.adapter';
 
 jest.mock('./app.module', () => ({ AppModule: class AppModule {} }));
 
@@ -23,6 +24,7 @@ function mockApp(values: Record<string, string | undefined> = {}) {
     enableShutdownHooks: jest.fn(),
     setGlobalPrefix: jest.fn(),
     enableCors: jest.fn(),
+    useWebSocketAdapter: jest.fn(),
     useGlobalPipes: jest.fn(),
     listen: jest.fn().mockResolvedValue(undefined),
     close: jest.fn().mockResolvedValue(undefined),
@@ -100,6 +102,12 @@ describe('backend network binding', () => {
 
     expect(app.listen).toHaveBeenCalledWith(8081, '0.0.0.0');
     expect(app.enableCors).toHaveBeenCalledWith({ origin: [frontendOrigin] });
+    expect(app.useWebSocketAdapter).toHaveBeenCalledWith(
+      expect.any(RealtimeAdapter),
+    );
+    expect(app.useWebSocketAdapter.mock.calls[0][0]).toMatchObject({
+      origins: [frontendOrigin],
+    });
   });
 
   it.each(['', 'https://localhost', '127.0.0.1:3000', '999.0.0.1'])(

@@ -35,7 +35,7 @@ export default function StockOutPanel() {
       listDatabaseInventory({ signal }),
     ]);
     return { products: products.data, units: units.data, inventory: inventory.data };
-  }, []));
+  }, []), { topics: ['stock', 'products', 'units'] });
 
   useEffect(() => {
     if (!user) return;

@@ -31,6 +31,12 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
 
+    request.user = await this.authenticate(token);
+    return true;
+  }
+
+  /** Verified token -> active business user. Shared with the realtime socket, which has no HTTP request. */
+  async authenticate(token: string): Promise<BusinessUser> {
     let authUserId: string;
     try {
       authUserId = await this.jwtVerifier.verify(token);
@@ -56,7 +62,7 @@ export class AuthGuard implements CanActivate {
       throw new ForbiddenException();
     }
 
-    request.user = {
+    return {
       user_id: user.user_id,
       auth_user_id: user.auth_user_id,
       username: user.username,
@@ -64,6 +70,5 @@ export class AuthGuard implements CanActivate {
       role: user.role,
       is_active: user.is_active,
     } as BusinessUser;
-    return true;
   }
 }

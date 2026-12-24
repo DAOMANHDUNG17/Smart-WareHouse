@@ -13,7 +13,7 @@ export function useAssignedScanPoints() {
 
 export function useAssignedScanPointsResource() {
   const { user } = useAuth();
-  const resource = useResource(useCallback(signal => listMyScanPoints({ signal }), [user?.user_id, user?.role]));
+  const resource = useResource(useCallback(signal => listMyScanPoints({ signal }), [user?.user_id, user?.role]), { topics: ['scanPoints'] });
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible') resource.reload(); };
     window.addEventListener('focus', refresh); document.addEventListener('visibilitychange', refresh);

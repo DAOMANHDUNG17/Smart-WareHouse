@@ -21,7 +21,7 @@ export default function ScanPointsPage() {
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm<CreateScanPointRequest>();
-  const resource = useResource(useCallback(signal => listDatabaseScanPoints({ signal }), []));
+  const resource = useResource(useCallback(signal => listDatabaseScanPoints({ signal }), []), { topics: ['scanPoints'] });
   const total = resource.data?.count ?? 0;
   const page: Page<DatabaseScanPoint> | undefined = resource.data && {
     data: resource.data.data.slice((paging.page - 1) * paging.limit, paging.page * paging.limit),

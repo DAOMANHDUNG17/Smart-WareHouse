@@ -69,7 +69,7 @@ export default function AuditLogsPage() {
   const q = useDebounced(search.trim());
   const [dates, setDates] = useState<[Dayjs | null, Dayjs | null] | null>(null);
   const [selected, setSelected] = useState<AuditLog>();
-  const resource = useResource(useCallback(signal => listAuditLogs({ ...query, q: q || undefined }, { signal }), [query, q]));
+  const resource = useResource(useCallback(signal => listAuditLogs({ ...query, q: q || undefined }, { signal }), [query, q]), { topics: ['audit'] });
   const filter = (values: Partial<AuditLogsQuery>) => setQuery(current => ({ ...current, ...values, page: 1 }));
   const missingTable = resource.error instanceof ApiError && resource.error.status === 503;
 

@@ -1,7 +1,8 @@
-import { Injectable, Logger, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import type { BusinessUser } from '../auth/auth.types';
 import { requestContext } from './request-context';
+import { RealtimeBus } from '../realtime/realtime-bus.service';
 import type { AuditLogsQueryDto } from './audit.dto';
 
 export type AuditResult = 'SUCCESS' | 'FAILURE' | 'DENIED';
@@ -31,7 +32,7 @@ export class AuditService implements OnModuleInit {
   private checkedAt = 0;
   private warned = false;
 
-  constructor(private readonly database: DatabaseService) {}
+  constructor(private readonly database: DatabaseService, @Optional() private readonly realtime?: RealtimeBus) {}
 
   async onModuleInit() { await this.isAvailable(); }
 
@@ -93,7 +94,7 @@ export class AuditService implements OnModuleInit {
 
   /** Best-effort write for events outside a database transaction (logins, password calls, denials). */
   async recordSafely(entry: AuditEntry): Promise<void> {
-    try { await this.record(entry); }
+    try { await this.record(entry); this.realtime?.publish({ topics: ['audit'] }); }
     catch (error) { this.logger.error(`Audit write failed for ${entry.action}: ${(error as Error)?.message ?? 'unknown error'}`); }
   }
 

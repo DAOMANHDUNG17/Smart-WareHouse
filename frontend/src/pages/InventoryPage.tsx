@@ -17,7 +17,7 @@ export default function InventoryPage() {
   const [threshold,setThreshold] = useState('10'), settled = useDebounced(threshold);
   const [selected,setSelected] = useState<string>();
   const valid = validThreshold(settled);
-  const resource = useResource(useCallback(signal => listDatabaseInventory({signal}), []));
+  const resource = useResource(useCallback(signal => listDatabaseInventory({signal}), []), { topics: ['stock', 'products'] });
   const filtered = useMemo(() => {
     const rows = resource.data?.data ?? [];
     if (!low) return rows;

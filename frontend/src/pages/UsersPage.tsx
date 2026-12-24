@@ -34,7 +34,7 @@ export default function UsersPage() {
   const draftRole = Form.useWatch('role', form);
   const isViewer = (draftRole ?? editing?.role) === 'VIEWER';
   const mutation = useMutation();
-  const resource = useResource(useCallback(signal => listDatabaseUsers({ ...paging, q, role, isActive: active }, { signal }), [paging, q, role, active]));
+  const resource = useResource(useCallback(signal => listDatabaseUsers({ ...paging, q, role, isActive: active }, { signal }), [paging, q, role, active]), { topics: ['users'] });
   const resetPage = () => setPaging(current => ({ ...current, page: 1 }));
   function edit(user: ManagedUser | null) {
     setScanAccess(initialScanPointAccess); setEditVersion(value => value + 1);
