@@ -133,9 +133,6 @@ describe('production environment', () => {
       'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY':
         JSON.stringify(publishableKey),
     });
-    expect(production.plugins).toContainEqual(
-      expect.objectContaining({ name: 'warehouse-swagger-redirect' }),
-    );
     expect(production.plugins).not.toContainEqual(
       expect.objectContaining({ name: 'warehouse-documentation' }),
     );
@@ -192,7 +189,7 @@ describe('Vercel SPA routes', () => {
     expect(() => routingConfig({ rewrites: [entry] })).toThrow('string source and destination');
   });
 
-  it('rewrites application deep links and routes the Swagger entry independently', () => {
+  it('rewrites application deep links and publishes no Swagger entry', () => {
     for (const path of [
       '/',
       '/login',
@@ -208,8 +205,8 @@ describe('Vercel SPA routes', () => {
     ]) {
       expect(destination(path)).toBe('/index.html');
     }
-    expect(destination('/swagger')).toBe('/swagger/index.html');
-    expect(destination('/swagger/')).toBe('/swagger/index.html');
+    expect(destination('/swagger')).toBe('/index.html');
+    expect(destination('/swagger/')).toBe('/index.html');
   });
 
   it('keeps file requests, legacy docs and API requests out of the SPA fallback', () => {

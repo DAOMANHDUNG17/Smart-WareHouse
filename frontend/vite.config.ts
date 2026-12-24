@@ -38,22 +38,6 @@ function documentationAssets(): Plugin {
   };
 }
 
-function swaggerRedirect(apiUrl: string): Plugin {
-  const url = apiUrl + '/docs';
-  return {
-    name: 'warehouse-swagger-redirect',
-    generateBundle() {
-      this.emitFile({
-        type: 'asset',
-        fileName: 'swagger/index.html',
-        source: `<!doctype html><html lang="vi"><head><meta charset="utf-8">
-<title>Tài liệu API Smart Warehouse</title><meta http-equiv="refresh" content="0;url=${url}">
-</head><body><a href="${url}">Mở Swagger API</a></body></html>`,
-      });
-    },
-  };
-}
-
 export default defineConfig(({ mode, command, isPreview }) => {
   const lan = isLanMode(mode);
   const production =
@@ -72,7 +56,6 @@ export default defineConfig(({ mode, command, isPreview }) => {
     plugins: [
       react(),
       ...(command === 'serve' && !isPreview ? [documentationAssets()] : []),
-      ...(production ? [swaggerRedirect(production.apiUrl)] : []),
     ],
     ...(production
       ? {

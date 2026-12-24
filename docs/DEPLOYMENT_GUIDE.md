@@ -24,7 +24,7 @@ Dùng nghiệp vụ ổn định `992845e`, cấu hình cloud D1.3/D1.4 và tín
 
 Render đặt NODE_ENV production, HOST 0.0.0.0 và dùng PORT nền tảng cấp. FRONTEND_URL chỉ nhận đúng một origin HTTPS. DATABASE_URL, SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY dùng cấu hình ổn định trong secret settings. Chưa chuyển role database trong bản demo. [Render Web Services](https://render.com/docs/web-services)
 
-Vercel dùng VITE_API_URL là origin HTTPS thật của Render, VITE_SUPABASE_URL và key publishable/anon public của cùng project. Không dùng Service Role Key hoặc DATABASE_URL ở frontend. Root vercel.json đã có rewrite SPA, Swagger redirect và noindex. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json)
+Vercel dùng VITE_API_URL là origin HTTPS thật của Render, VITE_SUPABASE_URL và key publishable/anon public của cùng project. Không dùng Service Role Key hoặc DATABASE_URL ở frontend. Root vercel.json đã có rewrite SPA, header bảo mật (CSP) và noindex. [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json)
 
 ## Các điều kiện trước khi chia sẻ link
 
@@ -36,7 +36,7 @@ Vercel dùng VITE_API_URL là origin HTTPS thật của Render, VITE_SUPABASE_UR
 
 ## Smoke sau deploy được phép
 
-Health 200, `/api/auth/me` không JWT 401, JWT ba role hợp lệ, các API đọc được phép, quản trị/ghi bị cấm đúng contract, CORS origin thật và Authorization preflight, deep links/reload, Swagger. Kiểm cả truy cập trực tiếp URL Render và Supabase Data API theo chính sách đã chọn, không chỉ đi qua frontend.
+Health 200, `/api/auth/me` không JWT 401, JWT ba role hợp lệ, các API đọc được phép, quản trị/ghi bị cấm đúng contract, CORS origin thật và Authorization preflight, deep links/reload, `/api/docs` và `/api/docs-json` trả 404. Kiểm cả truy cập trực tiếp URL Render và Supabase Data API theo chính sách đã chọn, không chỉ đi qua frontend.
 
 Phép kiểm ghi kho hoặc tạo account thật chỉ do người trình diễn chủ động thực hiện sau khi biết rõ dữ liệu và tài khoản đang dùng. Không chạy test destructive hoặc migration trên Supabase chính.
 
@@ -49,7 +49,7 @@ Các artifact frontend được build trong nghiệm thu dùng origin/key fixtur
 
 ## Kiểm thử mật khẩu trước cloud
 
-Xem [ACCOUNT_PASSWORD_MANAGEMENT_REPORT.md](ACCOUNT_PASSWORD_MANAGEMENT_REPORT.md). Route /settings dùng SPA fallback hiện tại, không thêm rewrite trùng. Swagger sống ở /api/docs và /api/docs-json có ba API mới; docs/openapi.json là hợp đồng lịch sử, không phải schema runtime hiện tại.
+Xem [ACCOUNT_PASSWORD_MANAGEMENT_REPORT.md](ACCOUNT_PASSWORD_MANAGEMENT_REPORT.md). Route /settings dùng SPA fallback hiện tại, không thêm rewrite trùng. Swagger ở /api/docs và /api/docs-json chỉ bật khi NODE_ENV khác production (máy local); docs/openapi.json là hợp đồng lịch sử, không phải schema runtime hiện tại.
 
 Backend dùng SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY chỉ ở server. Vercel không nhận key quản trị. Giữ Render một instance vì giới hạn 5 lần/15 phút theo actor đang dùng bộ nhớ, reset khi process restart. Không bật request-body logging/APM payload capture trên các route mật khẩu hoặc Auth; chỉ audit actor/target/time/result. Chỉ dùng HTTPS và FRONTEND_URL chính xác.
 

@@ -44,14 +44,14 @@ export async function bootstrap() {
     }
 
     const frontendUrl = configService.get<string>('FRONTEND_URL')?.trim();
-    const origins =
-      configService.get<string>('NODE_ENV') === 'production'
-        ? [readProductionOrigin(frontendUrl)]
-        : [
-            ...new Set(
-              frontendUrl ? [frontendUrl, ...localOrigins] : localOrigins,
-            ),
-          ];
+    const production = configService.get<string>('NODE_ENV') === 'production';
+    const origins = production
+      ? [readProductionOrigin(frontendUrl)]
+      : [
+          ...new Set(
+            frontendUrl ? [frontendUrl, ...localOrigins] : localOrigins,
+          ),
+        ];
 
     // Do not advertise the framework to scanners.
     app.disable('x-powered-by');
@@ -67,13 +67,14 @@ export async function bootstrap() {
       }),
     );
 
-    setupApiDocs(app);
+    // The API reference is for development and local demos, not for the public.
+    if (!production) setupApiDocs(app);
     await app.listen(port, host);
 
     const address = `http://${ipVersion === 6 ? `[${host}]` : host}:${port}`;
     logger.log(`API: ${address}/api`);
     logger.log(`Health: ${address}/api/health`);
-    logger.log(`Swagger: ${address}/api/docs`);
+    if (!production) logger.log(`Swagger: ${address}/api/docs`);
   } catch (error) {
     await app.close().catch(() => undefined);
     throw error;

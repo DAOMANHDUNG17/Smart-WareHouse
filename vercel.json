@@ -20,10 +20,8 @@
     }
   ],
   "rewrites": [
-    { "source": "/swagger", "destination": "/swagger/index.html" },
-    { "source": "/swagger/", "destination": "/swagger/index.html" },
     {
-      "source": "/((?!api(?:/|$)|assets(?:/|$)|licenses(?:/|$)|swagger(?:/|$)|.*\\.[^/]+$).*)",
+      "source": "/((?!api(?:/|$)|assets(?:/|$)|licenses(?:/|$)|.*\\.[^/]+$).*)",
       "destination": "/index.html"
     }
   ]

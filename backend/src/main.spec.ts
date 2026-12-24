@@ -104,6 +104,7 @@ describe('backend network binding', () => {
 
     expect(app.listen).toHaveBeenCalledWith(8081, '0.0.0.0');
     expect(app.enableCors).toHaveBeenCalledWith({ origin: [frontendOrigin] });
+    expect(SwaggerModule.setup).not.toHaveBeenCalled();
     expect(app.useWebSocketAdapter).toHaveBeenCalledWith(
       expect.any(RealtimeAdapter),
     );
