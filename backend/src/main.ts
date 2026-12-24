@@ -2,6 +2,7 @@ import { isIP } from 'node:net';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { setupApiDocs } from './api-docs';
 import { AppModule } from './app.module';
 import { RealtimeAdapter } from './realtime/realtime.adapter';
@@ -24,7 +25,7 @@ function readProductionOrigin(frontendUrl: string | undefined): string {
 
 export async function bootstrap() {
   const logger = new Logger('Bootstrap');
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   try {
     const configService = app.get(ConfigService);
@@ -52,6 +53,8 @@ export async function bootstrap() {
             ),
           ];
 
+    // Do not advertise the framework to scanners.
+    app.disable('x-powered-by');
     app.enableShutdownHooks();
     app.setGlobalPrefix('api');
     app.enableCors({ origin: origins });

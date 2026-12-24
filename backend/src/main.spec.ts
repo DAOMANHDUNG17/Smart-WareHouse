@@ -21,6 +21,7 @@ function mockApp(values: Record<string, string | undefined> = {}) {
     get: (key: string, fallback?: string) => values[key] ?? fallback,
   };
   const app = {
+    disable: jest.fn(),
     enableShutdownHooks: jest.fn(),
     setGlobalPrefix: jest.fn(),
     enableCors: jest.fn(),
@@ -57,6 +58,7 @@ describe('backend network binding', () => {
     expect(app.enableCors).toHaveBeenCalledWith({ origin: localOrigins });
     expect(app.setGlobalPrefix).toHaveBeenCalledWith('api');
     expect(app.enableShutdownHooks).toHaveBeenCalledTimes(1);
+    expect(app.disable).toHaveBeenCalledWith('x-powered-by');
     expect(SwaggerModule.setup).toHaveBeenCalledWith(
       'api/docs',
       app,
