@@ -7,9 +7,10 @@ import { getDashboard } from '../lib/dashboard-api';
 import type { Trend } from '../lib/api';
 import { useResource } from '../hooks/useResource';
 import { useAuth } from '../auth/AuthProvider';
-import { integer, timestamp } from '../lib/format';
-import { DataTable, ErrorNotice, MovementTag, PageHeading, PanelTitle, RefreshButton } from '../components/Common';
+import { integer, roleLabels, timestamp } from '../lib/format';
+import { DataTable, ErrorNotice, MovementTag, PanelTitle, RefreshButton } from '../components/Common';
 import { TrendChart } from '../components/TrendChart';
+import { WarehouseIllustration } from '../components/WarehouseIllustration';
 
 const utcToday = () => new Date().toISOString().slice(0,10);
 export default function DashboardPage() {
@@ -21,13 +22,18 @@ export default function DashboardPage() {
   const data = dashboard.data?.summary;
   const reload = dashboard.reload;
   return <div className="page-enter">
-    <PageHeading title={`Chào ${user?.display_name ?? 'bạn'},`} action={<Space wrap><RefreshButton onClick={reload} loading={dashboard.loading} />{user?.role !== 'VIEWER' && <Link to="/stock-movement"><Button type="primary" icon={<ScanOutlined />}>Module nhập / xuất</Button></Link>}</Space>} />
+    <section className="welcome-panel">
+      <WarehouseIllustration />
+      <div className="welcome-copy"><h1>Xin chào, {user?.display_name ?? 'bạn'}</h1>
+        <p>{user && `${roleLabels[user.role]} · `}{dayjs().format('dddd, DD/MM/YYYY')}</p></div>
+      <Space wrap>{user?.role !== 'VIEWER' && <Link to="/stock-movement"><Button type="primary" icon={<ScanOutlined aria-hidden />}>Nhập / xuất kho</Button></Link>}<RefreshButton onClick={reload} loading={dashboard.loading} /></Space>
+    </section>
     <ErrorNotice error={dashboard.error} retry={dashboard.reload} />
-    <Row gutter={[18,18]} className="stat-grid">{[
+    <Row gutter={[16,16]} className="stat-grid">{[
       { label: 'Sản phẩm trong danh mục', value: data?.products.total, sub: data ? `${integer(data.products.active)} đang hoạt động` : 'Danh mục sản phẩm', icon: <AppstoreOutlined />, className: 'green', link: '/products' },
       { label: 'Giao dịch đã ghi nhận', value: data?.transactions.total, sub: data ? `${integer(data.transactions.IN)} nhập · ${integer(data.transactions.OUT)} xuất` : 'Toàn bộ lịch sử', icon: <HistoryOutlined />, className: 'blue', link: '/transactions' },
       { label: 'Sản phẩm dưới ngưỡng', value: data?.low_stock.product_count, sub: 'Tồn < 10 đơn vị cơ sở / sản phẩm', icon: <WarningOutlined />, className: 'amber', link: '/inventory?tab=low-stock' },
-    ].map(stat => <Col xs={24} md={8} key={stat.label}><Card className={`stat-card ${stat.className}`}><div className="stat-top"><span>{stat.label}</span><span className="stat-icon">{stat.icon}</span></div>{dashboard.loading ? <Skeleton.Input active size="small" /> : <div className="stat-value">{stat.value === undefined ? '—' : integer(stat.value)}</div>}<div className="stat-bottom"><span>{stat.sub}</span><Link to={stat.link} aria-label={`Xem ${stat.label}`}><ArrowUpOutlined rotate={45} /></Link></div></Card></Col>)}</Row>
+    ].map(stat => <Col xs={24} md={8} key={stat.label}><Card className={`stat-card ${stat.className}`}><span className="stat-icon">{stat.icon}</span><div className="stat-copy"><span className="stat-label">{stat.label}</span>{dashboard.loading ? <Skeleton.Input active size="small" /> : <div className="stat-value">{stat.value === undefined ? '—' : integer(stat.value)}</div>}<span className="stat-sub">{stat.sub}</span></div><Link className="stat-link" to={stat.link} aria-label={`Xem ${stat.label}`}><ArrowRightOutlined /></Link></Card></Col>)}</Row>
     {data && data.products.missing_inventory !== '0' && <Alert type="warning" showIcon title={`${integer(data.products.missing_inventory)} sản phẩm chưa có bản ghi tồn kho; không được tính là tồn 0.`} style={{ marginBottom: 24 }} />}
     <div className="analytics-grid"><Card className="content-card chart-card"><PanelTitle title="Nhịp hoạt động kho" description="Số lượt giao dịch nhập và xuất — không cộng số lượng của các đơn vị khác nhau" extra={<><Select aria-label="Nhóm biểu đồ" value={granularity} onChange={setGranularity} options={[{value:'day',label:'Theo ngày'},{value:'month',label:'Theo tháng'}]} /><DatePicker.RangePicker allowClear={false} value={[dayjs(range.from),dayjs(range.to)]} format="DD/MM/YYYY" onChange={values => { if(values?.[0] && values[1]) { setRange({from: values[0].format('YYYY-MM-DD'),to: values[1].format('YYYY-MM-DD')}); setTopPage(p=>({...p,page:1})); } }} disabledDate={current => current.isBefore('0001-01-01')} /></>} />
       {dashboard.loading ? <Skeleton active paragraph={{rows:5}} /> : dashboard.data && <TrendChart rows={dashboard.data.trends} granularity={granularity} />}

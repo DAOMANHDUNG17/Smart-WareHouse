@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { App, Button, Card, Descriptions, Drawer, Input, InputNumber, Space, Tabs, Tag } from 'antd';
-import { FileExcelOutlined, SearchOutlined } from '@ant-design/icons';
+import { EyeOutlined, FileExcelOutlined, SearchOutlined } from '@ant-design/icons';
 import { useSearchParams } from 'react-router-dom';
 import { listDatabaseInventory } from '../lib/api';
 import type { Inventory, Page } from '../lib/api';
 import { useDebounced, useResource } from '../hooks/useResource';
 import { errorMessage, integer, timestamp, validThreshold } from '../lib/format';
 import { useAuth } from '../auth/AuthProvider';
-import { ActiveTag, DataTable, ErrorNotice, ExactNumber, IdText, PageHeading, RefreshButton } from '../components/Common';
+import { ActiveTag, DataTable, ErrorNotice, ExactNumber, IdText, PageHeading, RefreshButton, RowButton } from '../components/Common';
 
 export default function InventoryPage() {
   const [params,setParams] = useSearchParams();
@@ -56,7 +56,7 @@ export default function InventoryPage() {
     } catch (error) { message.error(errorMessage(error)); }
     finally { setExporting(false); }
   }
-  return <div className="page-enter"><PageHeading title="Tồn kho" action={<Space wrap>{canExport&&<Button type="primary" icon={<FileExcelOutlined/>} loading={exporting} onClick={()=>{void exportExcel();}}>Xuất</Button>}<RefreshButton onClick={resource.reload} loading={resource.loading}/></Space>}/>
+  return <div className="page-enter"><PageHeading title="Tồn kho" count={resource.data && total} action={<Space wrap>{canExport&&<Button type="primary" icon={<FileExcelOutlined aria-hidden/>} loading={exporting} onClick={()=>{void exportExcel();}}>Xuất</Button>}<RefreshButton onClick={resource.reload} loading={resource.loading}/></Space>}/>
     <Card className="content-card"><Tabs activeKey={low?'low-stock':'all'} onChange={key=>{setParams(key==='low-stock'?{tab:key}:{});setPaging(p=>({...p,page:1}));}} items={[{key:'all',label:'Toàn bộ tồn kho'},{key:'low-stock',label:'Dưới ngưỡng cảnh báo'}]}/>
       {low?<div className="table-toolbar"><Input aria-label="Tìm tồn thấp" prefix={<SearchOutlined/>} placeholder="Tìm mã hoặc tên sản phẩm…" maxLength={150} allowClear value={search} onChange={e=>{setSearch(e.target.value);setPaging(p=>({...p,page:1}));}}/><Space wrap><span>Ngưỡng tồn</span><InputNumber<string> aria-label="Ngưỡng tồn" stringMode min="0" max="9223372036854775807" value={threshold} status={valid?'':'error'} onChange={value=>{setThreshold(value??'');setPaging(p=>({...p,page:1}));}}/><Tag color="warning">Tồn &lt; ngưỡng</Tag></Space></div>:<div className="table-toolbar"><span className="muted">Không cộng gộp số lượng giữa các đơn vị khác loại.</span><Tag>Đơn vị cơ sở</Tag></div>}
       {low&&!valid&&<p role="alert" className="text-amber">Ngưỡng phải là số nguyên từ 0 đến 9223372036854775807.</p>}
@@ -65,7 +65,7 @@ export default function InventoryPage() {
         {title:'Tên sản phẩm',dataIndex:'product_name',render:(value:string)=><strong>{value}</strong>}, {title:'Đơn vị cơ sở',dataIndex:'base_unit'},
         {title:'Số lượng tồn',dataIndex:'quantity_base',align:'right',render:(value:string)=><span className={BigInt(value)<10n?'text-amber':'text-green'}><ExactNumber value={value}/></span>},
         {title:'Trạng thái sản phẩm',dataIndex:'is_active',render:(value:boolean)=><ActiveTag active={value}/>},
-        {title:'Cập nhật (UTC+7)',dataIndex:'updated_at',render:timestamp}, {title:'Thao tác',key:'actions',render:(_,row)=><Button size="small" onClick={()=>setSelected(row.product_id)}>Chi tiết tồn</Button>},
+        {title:'Cập nhật (UTC+7)',dataIndex:'updated_at',render:timestamp}, {title:'Thao tác',key:'actions',render:(_,row)=><RowButton icon={<EyeOutlined aria-hidden/>} onClick={()=>setSelected(row.product_id)}>Chi tiết tồn</RowButton>},
       ]}/></Card>
     <Drawer title="Chi tiết tồn kho" open={!!selected} onClose={()=>setSelected(undefined)} destroyOnHidden>
       <ErrorNotice error={resource.error} retry={resource.reload}/>{resource.loading?<Card loading/>:item&&<Descriptions bordered column={1} items={[

@@ -44,7 +44,7 @@ Nguồn khai báo module, decorators, mô tả quyền và tài liệu sinh theo
 | --- | --- |
 | Đăng nhập và điều hướng | `LoginPage`, `AuthProvider`, `App`, `AppLayout`, trạng thái 403/404 và ranh giới lỗi |
 | Hiển thị theo vai trò | Dashboard `/`, sản phẩm/quy đổi `/products`, tồn `/inventory`, lịch sử `/transactions`, hồ sơ cá nhân `/settings` |
-| Vận hành kho | `/stock-movement` với nhập, xuất, preview quy đổi, điểm được cấp và khối kiểm KT2. ADMIN/STAFF có tuyến UI và vẫn cần grant ghi |
+| Vận hành kho | `/stock-movement` với nhập, xuất, preview quy đổi và điểm được cấp. ADMIN/STAFF có tuyến UI và vẫn cần grant ghi |
 | Quản trị | `/scan-points`, `/users`, phân công điểm và modal đặt lại mật khẩu. UI quản trị giới hạn ADMIN |
 | Tích hợp | Client API theo module, Supabase SDK, hook tải tài nguyên, state phân công, `sessionStorage` cho pending, trang Swagger độc lập |
 

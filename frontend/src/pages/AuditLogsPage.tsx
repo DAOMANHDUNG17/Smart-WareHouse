@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Alert, Button, Card, DatePicker, Descriptions, Drawer, Input, Select, Space, Tag, Typography } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { ClearOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import type { Dayjs } from 'dayjs';
 import { listAuditLogs } from '../lib/audit-api';
 import type { AuditLog, AuditLogsQuery, AuditResult } from '../lib/audit-api';
@@ -9,7 +9,7 @@ import { useDebounced, useResource } from '../hooks/useResource';
 import { roleLabels, timestamp } from '../lib/format';
 import { ApiError } from '../lib/api-types';
 import type { Role } from '../lib/api-types';
-import { DataTable, ErrorNotice, PageHeading, RefreshButton } from '../components/Common';
+import { DataTable, ErrorNotice, PageHeading, RefreshButton, RowButton } from '../components/Common';
 
 export const actionLabels: Record<string, { label: string; color: string }> = {
   LOGIN: { label: 'Đăng nhập', color: 'green' },
@@ -74,9 +74,8 @@ export default function AuditLogsPage() {
   const missingTable = resource.error instanceof ApiError && resource.error.status === 503;
 
   return <div className="page-enter">
-    <PageHeading title="Nhật ký hệ thống" action={<RefreshButton onClick={resource.reload} loading={resource.loading} />} />
+    <PageHeading title="Nhật ký hệ thống" count={resource.data?.pagination.total} description="Chỉ ghi thêm, không thể sửa hay xóa." action={<RefreshButton onClick={resource.reload} loading={resource.loading} />} />
     <Card className="content-card">
-      <p className="muted" style={{ marginTop: 0 }}>Ghi lại ai đăng nhập, đổi mật khẩu, tạo / đổi tên / đổi vai trò / khóa / xóa tài khoản, phân quyền điểm quét và các lần bị từ chối truy cập. Nhật ký chỉ được ghi thêm, không thể sửa hay xóa.</p>
       <div className="table-toolbar"><Space wrap>
         <Input aria-label="Tìm trong nhật ký" prefix={<SearchOutlined />} placeholder="Tìm người thực hiện, tài khoản, IP…" maxLength={100} allowClear value={search}
           onChange={event => { setSearch(event.target.value); setQuery(current => ({ ...current, page: 1 })); }} style={{ width: 280 }} />
@@ -88,7 +87,7 @@ export default function AuditLogsPage() {
           setDates(value);
           filter(value?.[0] && value[1] ? historyDateRange(value[0].format('YYYY-MM-DD'), value[1].add(1, 'day').format('YYYY-MM-DD')) : { from: undefined, to: undefined });
         }} />
-        <Button onClick={() => { setQuery({ page: 1, limit: query.limit }); setSearch(''); setDates(null); }}>Xóa bộ lọc</Button>
+        <Button icon={<ClearOutlined aria-hidden />} onClick={() => { setQuery({ page: 1, limit: query.limit }); setSearch(''); setDates(null); }}>Xóa bộ lọc</Button>
       </Space></div>
       {missingTable
         ? <Alert type="warning" showIcon title="Chưa bật nhật ký hệ thống" description="Database chưa có bảng nhật ký. Quản trị viên cần chạy docs/final/AUDIT_LOG_MIGRATION.sql một lần, sau đó tải lại trang." />
@@ -106,7 +105,7 @@ export default function AuditLogsPage() {
           { title: 'Chi tiết', key: 'details', render: (_, row) => <span style={{ display: 'inline-block', maxWidth: 380, whiteSpace: 'normal' }}>{describeAudit(row)}</span> },
           { title: 'Kết quả', dataIndex: 'result', render: (value: AuditResult) => <Tag color={resultTags[value]?.color}>{resultTags[value]?.label ?? value}</Tag> },
           { title: 'IP', dataIndex: 'ip_address', render: (value: string | null) => value ?? '—' },
-          { title: '', key: 'open', render: (_, row) => <Button size="small" onClick={() => setSelected(row)}>Xem</Button> },
+          { title: '', key: 'open', render: (_, row) => <RowButton icon={<EyeOutlined aria-hidden />} onClick={() => setSelected(row)}>Xem</RowButton> },
         ]} />
     </Card>
     <Drawer title="Chi tiết nhật ký" open={!!selected} onClose={() => setSelected(undefined)} size={560} destroyOnHidden>{selected && <Descriptions bordered column={1} items={[

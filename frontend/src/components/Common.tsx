@@ -1,12 +1,19 @@
 import { Alert, Button, Empty, Space, Spin, Table, Tag, Typography } from 'antd';
-import type { TableProps } from 'antd';
+import type { ButtonProps, TableProps } from 'antd';
 import { ArrowDownOutlined, ArrowUpOutlined, CheckCircleOutlined, PauseCircleOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ReactNode } from 'react';
 import type { Page } from '../lib/api';
 import { errorMessage, integer } from '../lib/format';
 
-export function PageHeading({ title, action }: { title: string; action?: ReactNode }) {
-  return <div className="page-heading"><h1>{title}</h1>{action && <div className="heading-actions">{action}</div>}</div>;
+export function PageHeading({ title, description, count, action }: { title: string; description?: string; count?: number; action?: ReactNode }) {
+  return <div className="page-heading"><div className="page-heading-copy">
+    <div className="page-heading-title"><h1>{title}</h1>{count !== undefined && <span className="count-badge" title="Tổng số kết quả">{count.toLocaleString('vi-VN')}</span>}</div>
+    {description && <p>{description}</p>}
+  </div>{action && <div className="heading-actions">{action}</div>}</div>;
+}
+/** Compact tinted button for actions inside a table row. */
+export function RowButton({ tone = 'primary', ...props }: Omit<ButtonProps, 'size' | 'color' | 'variant' | 'type' | 'danger'> & { tone?: 'primary' | 'default' | 'danger' }) {
+  return <Button {...props} size="small" color={tone} variant="filled" />;
 }
 export function ErrorNotice({ error, retry }: { error: unknown; retry?: () => void }) {
   if (!error) return null;
@@ -17,7 +24,7 @@ export function ActiveTag({ active }: { active: boolean }) { return <Tag classNa
 export function MovementTag({ type }: { type: 'IN' | 'OUT' }) { return <Tag className="status-tag" color={type === 'IN' ? 'success' : 'warning'} icon={type === 'IN' ? <ArrowDownOutlined /> : <ArrowUpOutlined />}>{type === 'IN' ? 'Nhập kho' : 'Xuất kho'}</Tag>; }
 export function ExactNumber({ value, unit }: { value: string; unit?: string }) { return <span className="exact-number">{integer(value)}{unit && <small> {unit}</small>}</span>; }
 export function IdText({ value }: { value: string }) { return <Typography.Text className="id-text" copyable={{ text: value }}>{value}</Typography.Text>; }
-export function RefreshButton({ onClick, loading }: { onClick: () => void; loading?: boolean }) { return <Button icon={<ReloadOutlined />} onClick={onClick} loading={loading}>Làm mới</Button>; }
+export function RefreshButton({ onClick, loading }: { onClick: () => void; loading?: boolean }) { return <Button icon={<ReloadOutlined aria-hidden />} onClick={onClick} loading={loading}>Làm mới</Button>; }
 export function DataTable<T extends object>({ page, loading, onPage, ...props }: Omit<TableProps<T>, 'pagination'> & {
   page?: Page<T>; onPage: (page: number, limit: number) => void;
 }) {

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { App, Button, Card, Descriptions, Form, Input, Modal, Space, Switch } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { EyeOutlined, PlusOutlined } from '@ant-design/icons';
 import { listDatabaseScanPoints } from '../lib/api';
 import type { DatabaseScanPoint, Page } from '../lib/api';
 import { createDatabaseScanPoint, suggestScanPointId } from '../lib/scan-points-api';
@@ -8,7 +8,7 @@ import type { CreateScanPointRequest } from '../lib/scan-points-api';
 import { useResource } from '../hooks/useResource';
 import { useAuth } from '../auth/AuthProvider';
 import { errorMessage, textRules } from '../lib/format';
-import { ActiveTag, DataTable, ErrorNotice, PageHeading, RefreshButton } from '../components/Common';
+import { ActiveTag, DataTable, ErrorNotice, PageHeading, RefreshButton, RowButton } from '../components/Common';
 
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/u;
 
@@ -46,7 +46,7 @@ export default function ScanPointsPage() {
   }
 
   return <div className="page-enter">
-    <PageHeading title="Quản lý điểm quét" action={<Space wrap>
+    <PageHeading title="Quản lý điểm quét" count={resource.data?.count} action={<Space wrap>
       {admin && <Button type="primary" icon={<PlusOutlined aria-hidden />} onClick={openCreate} disabled={!resource.data}>Thêm điểm quét</Button>}
       <RefreshButton onClick={resource.reload} loading={resource.loading} />
     </Space>} />
@@ -58,7 +58,7 @@ export default function ScanPointsPage() {
           { title: 'Tên điểm quét', dataIndex: 'point_name' },
           { title: 'Trạng thái', dataIndex: 'is_active', render: (value: boolean) => <ActiveTag active={value} /> },
           { title: 'Thao tác', key: 'actions', render: (_, row) =>
-            <Button size="small" onClick={() => setSelected(row)}>Xem chi tiết</Button> },
+            <RowButton icon={<EyeOutlined aria-hidden />} onClick={() => setSelected(row)}>Xem chi tiết</RowButton> },
         ]} />
     </Card>
     <Modal title="Chi tiết điểm quét" open={!!selected} onCancel={() => setSelected(null)} footer={null} destroyOnHidden>
@@ -76,10 +76,10 @@ export default function ScanPointsPage() {
         ]}><Input maxLength={20} placeholder="VD: SCAN-03" style={{ textTransform: 'uppercase' }} /></Form.Item>
         <Form.Item name="point_name" label="Tên điểm quét" rules={textRules(100)}><Input maxLength={100} placeholder="VD: Quầy quét số 3" /></Form.Item>
         <Form.Item name="is_active" label="Hoạt động ngay" valuePropName="checked"><Switch /></Form.Item>
-        <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+        <div className="modal-actions">
           <Button onClick={() => setCreating(false)}>Hủy</Button>
           <Button type="primary" htmlType="submit" loading={saving}>Thêm điểm quét</Button>
-        </Space>
+        </div>
       </Form>
     </Modal>}
   </div>;

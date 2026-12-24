@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, App, Button, Card, Descriptions, Input, InputNumber, Space, Spin, Typography } from 'antd';
+import { Alert, App, Button, Card, Descriptions, Input, InputNumber, Space, Spin } from 'antd';
+import { BarcodeOutlined, CheckOutlined } from '@ant-design/icons';
 import { useAuth } from '../auth/AuthProvider';
-import { ErrorNotice, ExactNumber, PageHeading, RefreshButton } from '../components/Common';
+import { ErrorNotice, ExactNumber, PanelTitle, RefreshButton } from '../components/Common';
 import { useResource } from '../hooks/useResource';
 import { listDatabaseInventory } from '../lib/inventory-api';
 import { listDatabaseProducts } from '../lib/products-api';
@@ -114,17 +115,17 @@ export default function StockOutPanel() {
   }
 
   return <div className="page-enter">
-    <PageHeading title="Xuất kho bằng mã quét" action={<RefreshButton onClick={() => { resource.reload(); assignment.reload(); }} loading={resource.loading || assignment.loading} />} />
     <Card className="content-card">
-      <Typography.Paragraph>Quét hoặc nhập mã, chọn số đơn vị đóng gói rồi kiểm tra tồn trước khi xác nhận xuất.</Typography.Paragraph>
+      <PanelTitle title="Xuất kho bằng mã quét" description="Quét hoặc nhập mã, chọn số đơn vị đóng gói rồi kiểm tra tồn trước khi xác nhận xuất."
+        extra={<RefreshButton onClick={() => { resource.reload(); assignment.reload(); }} loading={resource.loading || assignment.loading} />} />
       <ErrorNotice error={resource.error} retry={resource.reload} />
       {resource.loading && <Spin aria-label="Đang tải dữ liệu xem trước xuất kho" />}
       {pending && <Alert type="warning" showIcon title="Lượt xuất đang được giữ để thử lại" description="Giữ nguyên mã giao dịch và nội dung. Nếu kết quả chưa rõ, bấm Thử lại để xác nhận mà không trừ tồn hai lần." style={{ marginBottom: 16 }} />}
-      <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+      <div className="movement-fields">
         <AssignedScanPointField assignment={assignment} adminPointId={scanPointId} onAdminChange={setScanPointId} label="Điểm quét xuất kho" frozen={!!pending || !!completed || busy} pendingPointId={pending?.scan_point_id} />
-        <div><label htmlFor="out-scan-code">Mã quét</label><Input id="out-scan-code" aria-label="Mã quét xuất kho" placeholder="Nhập, dán hoặc quét mã" maxLength={80} value={scanCode} onChange={event => setScanCode(event.target.value)} onPressEnter={event => event.preventDefault()} disabled={!!pending || !!completed || busy} /></div>
+        <div><label htmlFor="out-scan-code">Mã quét</label><Input id="out-scan-code" prefix={<BarcodeOutlined aria-hidden />} aria-label="Mã quét xuất kho" placeholder="Nhập, dán hoặc quét mã" maxLength={80} value={scanCode} onChange={event => setScanCode(event.target.value)} onPressEnter={event => event.preventDefault()} disabled={!!pending || !!completed || busy} /></div>
         <div><label htmlFor="out-quantity-packages">Số đơn vị đóng gói xuất</label><InputNumber id="out-quantity-packages" aria-label="Số đơn vị đóng gói xuất" min={1} max={2147483647} precision={0} style={{ width: '100%' }} value={quantityPackages} onChange={setQuantityPackages} disabled={!!pending || !!completed || busy} /></div>
-      </Space>
+      </div>
       {!pending && code && !resource.loading && !unit && <Alert type="error" showIcon title="Không tìm thấy mã quét trong dữ liệu hiện tại." style={{ marginTop: 16 }} />}
       {!pending && unit && product && !product.is_active && <Alert type="warning" showIcon title="Sản phẩm đã ngừng hoạt động." style={{ marginTop: 16 }} />}
       {!pending && unit && !stock && !resource.loading && <Alert type="error" showIcon title="Không có dữ liệu tồn kho để xem trước." style={{ marginTop: 16 }} />}
@@ -147,10 +148,10 @@ export default function StockOutPanel() {
         { key: 'quantity', label: 'Đã xuất', children: <ExactNumber value={completed.quantity_base} unit={completedBaseUnit ?? product?.base_unit} /> },
         { key: 'after', label: 'Tồn sau xuất', children: <ExactNumber value={completed.inventory_after} unit={completedBaseUnit ?? product?.base_unit} /> },
       ]} />} style={{ marginTop: 20 }} />}
-      <Space style={{ marginTop: 20 }}>
-        {!completed && canWrite && <Button type="primary" loading={busy} disabled={busy || !pointAllowed || (!pending && (resource.loading || !validPreview || !quantityValid || !sufficient))} onClick={() => { void confirm(); }}>{pending ? 'Thử lại lượt xuất' : 'Xác nhận xuất kho'}</Button>}
-        {pending && submitError instanceof ApiError && [400, 401, 403, 404, 409].includes(submitError.status) && <Button disabled={busy} onClick={discardRejected}>Bỏ lượt bị từ chối</Button>}
-        {completed && <Button type="primary" onClick={nextScan}>Lượt xuất tiếp theo</Button>}
+      <Space wrap className="movement-actions">
+        {!completed && canWrite && <Button type="primary" size="large" icon={<CheckOutlined aria-hidden />} loading={busy} disabled={busy || !pointAllowed || (!pending && (resource.loading || !validPreview || !quantityValid || !sufficient))} onClick={() => { void confirm(); }}>{pending ? 'Thử lại lượt xuất' : 'Xác nhận xuất kho'}</Button>}
+        {pending && submitError instanceof ApiError && [400, 401, 403, 404, 409].includes(submitError.status) && <Button size="large" disabled={busy} onClick={discardRejected}>Bỏ lượt bị từ chối</Button>}
+        {completed && <Button type="primary" size="large" onClick={nextScan}>Lượt xuất tiếp theo</Button>}
       </Space>
     </Card>
   </div>;

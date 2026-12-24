@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, App, Button, Card, Checkbox, Descriptions, Drawer, Form, Input, InputNumber, Modal, Space, Switch, Table } from 'antd';
-import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
+import { EditOutlined, EyeOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { createDatabaseProduct, createDatabaseProductUnit, listDatabaseProductUnits, listDatabaseProducts, updateDatabaseProduct, updateDatabaseProductUnit } from '../lib/api';
 import type { CreateProductRequest, CreateProductUnitRequest, DatabaseProduct, DatabaseProductUnit, Page, PatchProductRequest, PatchProductUnitRequest } from '../lib/api';
 import { useAuth } from '../auth/AuthProvider';
 import { useDebounced, useMutation, useResource } from '../hooks/useResource';
 import { textRules, timestamp } from '../lib/format';
-import { ActiveTag, DataTable, ErrorNotice, IdText, PageHeading, PanelTitle, RefreshButton } from '../components/Common';
+import { ActiveTag, DataTable, ErrorNotice, IdText, PageHeading, PanelTitle, RefreshButton, RowButton } from '../components/Common';
 
 export default function ProductsPage() {
   const { message, modal } = App.useApp();
@@ -149,7 +149,7 @@ export default function ProductsPage() {
   }];
 
   return <div className="page-enter">
-    <PageHeading title="Sản phẩm & đơn vị" action={<Space>
+    <PageHeading title="Sản phẩm & đơn vị" count={list.data && total} action={<Space>
       <RefreshButton onClick={list.reload} loading={list.loading} />
       {admin && <Button type="primary" icon={<PlusOutlined aria-hidden />} onClick={() => { form.resetFields(); setCreating(true); }}>Thêm sản phẩm</Button>}
     </Space>} />
@@ -169,7 +169,7 @@ export default function ProductsPage() {
           { title: 'Trạng thái', dataIndex: 'is_active', render: (value: boolean) => <ActiveTag active={value} /> },
           { title: 'Ngày tạo (UTC+7)', dataIndex: 'created_at', render: timestamp },
           { title: 'Thao tác', key: 'actions', render: (_, row) =>
-            <Button size="small" onClick={() => setSelected(row.product_id)}>Chi tiết</Button> },
+            <RowButton icon={<EyeOutlined aria-hidden />} onClick={() => setSelected(row.product_id)}>Chi tiết</RowButton> },
         ]} />
     </Card>
     <Drawer open={!!selected} onClose={() => { if (!unitMutation.busy && !editMutation.busy && !editUnitMutation.busy && !confirmingDeactivate && !confirmingUnitEdit) { setCreatingUnit(false); setEditingProduct(false); setEditingUnit(undefined); setSelected(undefined); } }} title="Chi tiết sản phẩm" size={760} destroyOnHidden>
@@ -180,7 +180,7 @@ export default function ProductsPage() {
         { key: 'status', label: 'Trạng thái', children: <ActiveTag active={product.is_active} /> },
         { key: 'updated', label: 'Cập nhật (UTC+7)', children: timestamp(product.updated_at) },
       ]} />}
-      {product && admin && <Button style={{ marginTop: 12 }} onClick={() => {
+      {product && admin && <Button icon={<EditOutlined aria-hidden />} style={{ marginTop: 12 }} onClick={() => {
         editForm.setFieldsValue({ product_name: product.product_name, is_active: product.is_active });
         setEditingProduct(true);
       }}>Chỉnh sửa sản phẩm</Button>}
@@ -200,10 +200,10 @@ export default function ProductsPage() {
             { title: 'Mã quét', dataIndex: 'scan_code', render: (value: string) => <IdText value={value} /> },
             { title: 'Cơ sở', dataIndex: 'is_base_unit', render: (value: boolean) => value ? 'Có' : '—' },
             ...(admin ? [{ title: 'Thao tác', key: 'actions', render: (_: unknown, row: DatabaseProductUnit) =>
-              <Button size="small" onClick={() => {
+              <RowButton icon={<EditOutlined aria-hidden />} onClick={() => {
                 editUnitForm.setFieldsValue({ unit_name: row.unit_name, scan_code: row.scan_code, conversion_factor: row.conversion_factor });
                 setEditingUnit(row);
-              }}>Chỉnh sửa đơn vị</Button> }] : []),
+              }}>Chỉnh sửa đơn vị</RowButton> }] : []),
           ]} />
       </div>}
     </Drawer>

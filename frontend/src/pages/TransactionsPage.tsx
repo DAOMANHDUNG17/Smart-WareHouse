@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Alert, App, Button, Card, DatePicker, Descriptions, Drawer, Input, Select, Space, Typography } from 'antd';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
-import { CopyOutlined, FileExcelOutlined, SearchOutlined } from '@ant-design/icons';
+import { ClearOutlined, CopyOutlined, EyeOutlined, FileExcelOutlined, SearchOutlined } from '@ant-design/icons';
 import { listDatabaseScanPoints } from '../lib/scan-points-api';
 import { EXPORT_ROW_LIMIT, historyDateRange, listAllDatabaseTransactions, listDatabaseTransactions } from '../lib/transactions-api';
 import type { TransactionsQuery } from '../lib/transactions-api';
@@ -10,7 +10,7 @@ import type { DatabaseTransaction } from '../lib/api-types';
 import { useDebounced, useResource } from '../hooks/useResource';
 import { errorMessage, integer, timestamp } from '../lib/format';
 import { useAuth } from '../auth/AuthProvider';
-import { DataTable, ErrorNotice, MovementTag, PageHeading, RefreshButton } from '../components/Common';
+import { DataTable, ErrorNotice, MovementTag, PageHeading, RefreshButton, RowButton } from '../components/Common';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const description = (value: string | null) => value ?? 'Thiếu thông tin liên kết';
@@ -77,7 +77,7 @@ export default function TransactionsPage() {
   }
   const missingDescriptions = list.data?.data.some(row => [row.product_name, row.unit_name, row.point_name, row.display_name].includes(null));
 
-  return <div className="page-enter"><PageHeading title="Giao dịch" action={<Space wrap>{canExport && <Button type="primary" icon={<FileExcelOutlined />} loading={!!exporting} onClick={() => { void exportExcel(); }}>{exporting ?? 'Xuất'}</Button>}<RefreshButton onClick={list.reload} loading={list.loading} /></Space>} />
+  return <div className="page-enter"><PageHeading title="Lịch sử giao dịch" count={list.data?.pagination.total} action={<Space wrap>{canExport && <Button type="primary" icon={<FileExcelOutlined aria-hidden />} loading={!!exporting} onClick={() => { void exportExcel(); }}>{exporting ?? 'Xuất'}</Button>}<RefreshButton onClick={list.reload} loading={list.loading} /></Space>} />
     <Card className="content-card"><div className="table-toolbar">
       <Space wrap>
         <Input aria-label="Tìm UUID giao dịch" maxLength={36} prefix={<SearchOutlined />} placeholder="UUID giao dịch chính xác" allowClear value={query.transactionId ?? ''} status={validUuid ? '' : 'error'} onChange={event => filter({ transactionId: event.target.value })} style={{ width: 310 }} />
@@ -88,14 +88,14 @@ export default function TransactionsPage() {
           setDates(value);
           filter(value?.[0] && value[1] ? historyDateRange(value[0].format('YYYY-MM-DD'), value[1].add(1, 'day').format('YYYY-MM-DD')) : { from: undefined, to: undefined });
         }} />
-        <Button onClick={reset}>Xóa bộ lọc</Button>
+        <Button icon={<ClearOutlined aria-hidden />} onClick={reset}>Xóa bộ lọc</Button>
       </Space>
     </div>
       {!validUuid && <Alert type="warning" showIcon title="Nhập UUID hợp lệ gồm 36 ký tự để tìm chính xác giao dịch." />}
       {missingDescriptions && <Alert type="warning" showIcon title="Có giao dịch thiếu thông tin liên kết. Dữ liệu snapshot vẫn được giữ nguyên." />}
       <ErrorNotice error={points.error} retry={points.reload} /><ErrorNotice error={list.error} retry={list.reload} />
       <DataTable<DatabaseTransaction> rowKey="transaction_id" page={list.data} loading={list.loading} onPage={(page, limit) => setQuery(current => ({ ...current, page, limit }))} columns={[
-        { title: 'UUID', dataIndex: 'transaction_id', render: (value: string, row) => <Space><Button type="link" onClick={() => setSelected(row)} title={value}>{value.slice(0, 8)}…</Button><Button size="small" aria-label={`Copy UUID ${value}`} icon={<CopyOutlined />} onClick={() => { void copyUuid(value); }} /></Space> },
+        { title: 'UUID', dataIndex: 'transaction_id', render: (value: string, row) => <Space><Button type="link" className="table-link" onClick={() => setSelected(row)} title={value}>{value.slice(0, 8)}…</Button><Button type="text" size="small" aria-label={`Copy UUID ${value}`} icon={<CopyOutlined />} onClick={() => { void copyUuid(value); }} /></Space> },
         { title: 'Thời gian (UTC+7)', dataIndex: 'created_at', render: timestamp },
         { title: 'Sản phẩm', dataIndex: 'product_name', render: (value: string | null, row) => <div className="cell-product"><strong>{description(value)}</strong><small>{row.product_id}</small></div> },
         { title: 'Loại', dataIndex: 'movement_type', render: (value: 'IN' | 'OUT') => <MovementTag type={value} /> },
@@ -104,7 +104,7 @@ export default function TransactionsPage() {
         { title: 'Tồn sau giao dịch', dataIndex: 'inventory_after', align: 'right', render: integer },
         { title: 'Điểm quét', dataIndex: 'point_name', render: (value: string | null, row) => <div className="cell-product"><span>{description(value)}</span><small>{row.scan_point_id}</small></div> },
         { title: 'Người thực hiện', dataIndex: 'display_name', render: (value: string | null, row) => <div className="cell-product"><span>{description(value)}</span><small>{row.user_id}</small></div> },
-        { title: 'Thao tác', key: 'actions', render: (_, row) => <Button size="small" onClick={() => setSelected(row)}>Chi tiết</Button> },
+        { title: 'Thao tác', key: 'actions', render: (_, row) => <RowButton icon={<EyeOutlined aria-hidden />} onClick={() => setSelected(row)}>Chi tiết</RowButton> },
       ]} />
     </Card>
     <Drawer title="Chi tiết giao dịch" open={!!selected} onClose={() => setSelected(undefined)} size={620} destroyOnHidden>{selected && <>

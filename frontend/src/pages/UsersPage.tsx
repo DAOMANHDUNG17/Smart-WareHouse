@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 import { Alert, App, Avatar, Button, Card, Checkbox, Form, Input, Modal, Popconfirm, Select, Space, Tag } from 'antd';
-import { DeleteOutlined, PlusOutlined, SearchOutlined, StopOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, KeyOutlined, LockOutlined, PlusOutlined, SearchOutlined, StopOutlined, UnlockOutlined } from '@ant-design/icons';
 import { createDatabaseUser, deleteDatabaseUser, listDatabaseUsers, updateDatabaseUser } from '../lib/users-api';
 import type { CreateManagedUser, ManagedRole, ManagedUser, PatchManagedUser } from '../lib/users-api';
 import { useAuth } from '../auth/AuthProvider';
 import { useDebounced, useMutation, useResource } from '../hooks/useResource';
 import { errorMessage, passwordRules, roleLabels, textRules, timestamp } from '../lib/format';
-import { ActiveTag, DataTable, ErrorNotice, PageHeading, RefreshButton } from '../components/Common';
+import { ActiveTag, DataTable, ErrorNotice, PageHeading, RefreshButton, RowButton } from '../components/Common';
 import { initialScanPointAccess, UserScanPointAccess } from '../components/UserScanPointAccess';
 import { replaceUserScanPointAccess, sameScanPointIds } from '../lib/scan-point-access-api';
 import { ApiError } from '../lib/api-types';
@@ -93,7 +93,7 @@ export default function UsersPage() {
   }
   const close = () => { if (!mutation.busy) { form.resetFields(); setEditing(undefined); } };
   return <div className="page-enter">
-    <PageHeading title="Quản lý người dùng" action={<Space wrap><RefreshButton onClick={resource.reload} loading={resource.loading} />
+    <PageHeading title="Quản lý người dùng" count={resource.data?.pagination.total} action={<Space wrap><RefreshButton onClick={resource.reload} loading={resource.loading} />
       <Button type="primary" icon={<PlusOutlined aria-hidden />} onClick={() => edit(null)} disabled={mutation.busy}>Thêm người dùng</Button></Space>} />
     <Card className="content-card"><div className="table-toolbar">
       <Input aria-label="Tìm người dùng" prefix={<SearchOutlined />} placeholder="Tìm tài khoản, tên hoặc email…" maxLength={150} allowClear value={search} onChange={event => { setSearch(event.target.value); resetPage(); }} />
@@ -106,17 +106,17 @@ export default function UsersPage() {
         { title: 'Vai trò', dataIndex: 'role', render: (value: ManagedRole) => <Tag color={value === 'ADMIN' ? 'geekblue' : value === 'STAFF' ? 'cyan' : 'default'}>{roleLabels[value]}</Tag> },
         { title: 'Trạng thái', dataIndex: 'is_active', render: (value: boolean) => <ActiveTag active={value} /> },
         { title: 'Ngày tạo (UTC+7)', dataIndex: 'created_at', render: timestamp },
-        { title: 'Thao tác', key: 'actions', render: (_, row) => <Space wrap><Button size="small" disabled={mutation.busy} onClick={() => edit(row)}>Sửa người dùng</Button>
-          {principal?.role === 'ADMIN' && <Button size="small" disabled={mutation.busy} onClick={() => {
+        { title: 'Thao tác', key: 'actions', render: (_, row) => <Space size={6}><RowButton aria-label="Sửa người dùng" icon={<EditOutlined aria-hidden />} disabled={mutation.busy} onClick={() => edit(row)}>Sửa</RowButton>
+          {principal?.role === 'ADMIN' && <RowButton tone="default" aria-label="Đặt lại mật khẩu" title="Đặt lại mật khẩu" icon={<KeyOutlined aria-hidden />} disabled={mutation.busy} onClick={() => {
             if (row.user_id === String(principal.user_id)) navigate('/settings'); else setPasswordTarget(row);
-          }}>Đặt lại mật khẩu</Button>}
+          }}>Mật khẩu</RowButton>}
           <Popconfirm title={row.is_active ? 'Khóa tài khoản?' : 'Mở khóa tài khoản?'} description="Quyền truy cập sẽ áp dụng từ yêu cầu tiếp theo." onConfirm={() => mutation.run(() => updateDatabaseUser(row.user_id, { is_active: !row.is_active }), 'Đã cập nhật trạng thái.', () => afterSelf(row.user_id))}>
-            <Button size="small" danger={row.is_active} disabled={mutation.busy}>{row.is_active ? 'Khóa' : 'Mở khóa'}</Button>
+            <RowButton tone={row.is_active ? 'danger' : 'default'} icon={row.is_active ? <LockOutlined aria-hidden /> : <UnlockOutlined aria-hidden />} disabled={mutation.busy}>{row.is_active ? 'Khóa' : 'Mở khóa'}</RowButton>
           </Popconfirm>
           {principal?.role === 'ADMIN' && row.user_id !== String(principal.user_id) && <Popconfirm title={`Xóa người dùng ${row.display_name}?`} okText="Xóa" cancelText="Hủy" okButtonProps={{ danger: true }}
             description={<span style={{ display: 'block', maxWidth: 320 }}>Xóa vĩnh viễn hồ sơ, quyền điểm quét và tài khoản đăng nhập. Không thể hoàn tác. Người đã có giao dịch nhập/xuất sẽ không xóa được (hãy dùng Khóa).</span>}
             onConfirm={() => remove(row)}>
-            <Button size="small" danger icon={<DeleteOutlined aria-hidden />} disabled={mutation.busy}>Xóa</Button>
+            <RowButton tone="danger" icon={<DeleteOutlined aria-hidden />} disabled={mutation.busy}>Xóa</RowButton>
           </Popconfirm>}</Space> },
       ]} /></Card>
     <Modal title={editing ? 'Sửa người dùng' : 'Thêm người dùng'} open={editing !== undefined} forceRender footer={null} closable={!mutation.busy} maskClosable={!mutation.busy} onCancel={close}>
