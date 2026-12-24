@@ -149,13 +149,21 @@ h1, h2, h3 { color: var(--sw-heading); }
 .app-footer { padding: 0 32px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 11px; color: var(--sw-secondary); }.app-footer a { font-size: 11px; }
 .loading-screen { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; font-size: 13px; color: var(--sw-secondary); }
 .page-enter { animation: page-enter 180ms ease-out; min-width: 0; }@keyframes page-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-/* Login: a card laid over a full-page 3D scene. The render's backdrop is the flat --login-floor
-   colour, so the image can sit anywhere on the page without a visible edge. */
-.login-page { --login-floor: #7C1923; display: flex; flex-direction: column; min-height: 100svh; }
+/* Login: a card laid over a full-page 3D scene. The picture is transparent, so the red-to-white
+   backdrop below shows through and the building can sit anywhere on it. */
+.login-page { display: flex; flex-direction: column; min-height: 100svh; }
 .login-header { display: flex; align-items: center; gap: 18px; height: 72px; flex: none; padding-inline: clamp(20px, 9vw, 180px); background: var(--sw-surface); }
 .login-tagline { padding-left: 18px; border-left: 1px solid var(--sw-control); line-height: 32px; font-size: 16px; color: var(--sw-text); }
-.login-scene { flex: 1; display: flex; align-items: center; padding: 40px clamp(20px, 9vw, 180px); background: radial-gradient(90% 110% at 66% 52%, #00000000 50%, #0000003d 100%), url('./assets/login-warehouse.webp') right center / contain no-repeat var(--login-floor); }
-.login-card { width: 100%; max-width: 420px; padding: 40px; border-radius: 16px; background: var(--sw-surface); box-shadow: 0 24px 60px -12px #2a040a8c, 0 4px 14px #2a040a33; animation: page-enter 260ms ease-out; }
+.login-scene { position: relative; isolation: isolate; overflow: hidden; flex: 1; display: flex; align-items: center; padding: 40px clamp(20px, 9vw, 180px); background: radial-gradient(58% 75% at 100% 100%, #d8324a8c 0%, #e85f7340 48%, #f4a1b000 100%), radial-gradient(42% 62% at 0% 100%, #ef7f908c 0%, #f4a1b000 100%), radial-gradient(34% 50% at 96% 0%, #f08a9a80 0%, #f4a1b000 100%), linear-gradient(135deg, #fffdfd 0%, #fdf0f2 52%, #f9d3d9 100%); }
+/* Live 3D version of the same picture (LoginScene3D), faded in over it once ready. */
+.login-canvas { position: absolute; inset: 0; z-index: -1; pointer-events: none; animation: login-rise 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+.login-canvas:before { content: ''; position: absolute; inset: 0; background: url('./assets/login-warehouse.webp') right center / contain no-repeat; }
+.login-canvas.is-live:before { opacity: 0; transition: opacity 400ms ease 400ms; }
+.login-canvas canvas { position: relative; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms ease; }
+.login-canvas.is-live canvas { opacity: 1; }
+@keyframes login-rise { from { opacity: 0; transform: translateY(36px) scale(.98); } }
+@keyframes login-slide { from { opacity: 0; transform: translateX(-28px); } }
+.login-card { width: 100%; max-width: 420px; padding: 40px; border-radius: 16px; background: var(--sw-surface); box-shadow: 0 28px 64px -16px #7a162659, 0 4px 14px #7a16261a; animation: login-slide 800ms cubic-bezier(.2, .7, .2, 1) both; }
 .login-card h1 { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 700; letter-spacing: -.6px; }
 .login-card > p { margin: 6px 0 28px; font-size: 14px; color: var(--sw-secondary); }
 .login-card .ant-form-item { margin-bottom: 22px; }
@@ -173,17 +181,19 @@ h1, h2, h3 { color: var(--sw-heading); }
 @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
 @media (max-width: 1100px) {
-  .login-scene { background-size: auto, 118% auto; background-position: 0 0, right -4vw center; }
+  .login-canvas:before { background-size: 118% auto; background-position: right -4vw center; }
 }
 /* Not enough room side by side: card on top, warehouse below it. */
 @media (max-width: 900px) {
-  .login-scene { flex-direction: column; align-items: center; justify-content: flex-start; padding: 32px 20px min(66vw, 460px); background-size: auto, 132% auto; background-position: 0 0, right -2vw bottom; }
+  .login-scene { flex-direction: column; align-items: center; justify-content: flex-start; padding: 32px 20px min(66vw, 460px); }
+  .login-canvas:before { background-size: 132% auto; background-position: right -2vw bottom; }
 }
 @media (max-width: 600px) {
   .login-header { height: 64px; padding-inline: 16px; }
   .login-header .brand-copy { display: inline; }
   .login-tagline { display: none; }
-  .login-scene { padding: 20px 16px 72vw; background-size: auto, 158% auto; }
+  .login-scene { padding: 20px 16px 72vw; }
+  .login-canvas:before { background-size: 158% auto; }
   .login-card { padding: 28px 22px; }
 }
 

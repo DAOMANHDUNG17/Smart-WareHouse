@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { errorMessage } from '../lib/format';
 import { ApiError } from '../lib/api';
 import { LoadingScreen } from '../components/Common';
+import { LoginScene3D } from '../components/LoginScene3D';
 
 export function LoginPage() {
   const auth = useAuth(), location = useLocation();
@@ -28,7 +29,7 @@ export function LoginPage() {
   return <div className="login-page"><header className="login-header">
     <span className="brand"><span className="brand-icon"><DatabaseOutlined aria-hidden /></span><span className="brand-copy">Smart<span>Warehouse</span></span></span>
     <span className="login-tagline">Quản lý kho văn phòng phẩm</span>
-  </header><main className="login-scene"><div className="login-card"><h1>Đăng nhập</h1><p>Tiếp tục với tài khoản được cung cấp</p>
+  </header><main className="login-scene"><LoginScene3D /><div className="login-card"><h1>Đăng nhập</h1><p>Tiếp tục với tài khoản được cung cấp</p>
     {!!error && <Alert type="error" showIcon title={errorMessage(error)} className="login-alert" />}
     {!error && !!auth.error && <Alert type="warning" showIcon title={errorMessage(auth.error)} className="login-alert" />}
     <Form name="warehouse-login" form={form} layout="vertical" requiredMark={false} onFinish={values => { void submit(values); }} autoComplete="on" size="large">
