@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { isLanMode, lanServerOptions, lanTlsDenyFiles } from './config/lan';
-import { productionConfig } from './config/production';
+import { assertCspAllows, productionConfig } from './config/production';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -60,6 +60,12 @@ export default defineConfig(({ mode, command, isPreview }) => {
     command === 'build' && !lan
       ? productionConfig(loadEnv(mode, root, 'VITE_'))
       : undefined;
+  if (production && process.env.VERCEL)
+    assertCspAllows(
+      readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'),
+      production.apiUrl,
+      production.supabaseUrl,
+    );
   const lanEnv = loadEnv('lan', root, 'LAN_TEST_');
 
   return {

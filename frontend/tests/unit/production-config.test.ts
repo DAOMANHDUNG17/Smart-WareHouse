@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { productionConfig } from '../../config/production';
+import { assertCspAllows, productionConfig } from '../../config/production';
 import viteConfig from '../../vite.config';
 
 interface VercelRewrite {
@@ -145,6 +145,31 @@ describe('production environment', () => {
     expect(preview.plugins).not.toContainEqual(
       expect.objectContaining({ name: 'warehouse-documentation' }),
     );
+  });
+});
+
+describe('Vercel security headers', () => {
+  const { headers } = vercelContents as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+  const served = Object.fromEntries(headers.filter(({ source }) => source === '/(.*)').flatMap(rule => rule.headers).map(({ key, value }) => [key, value]));
+  const directives = Object.fromEntries((served['Content-Security-Policy'] ?? '').split(';').map(part => part.trim().split(/ (.*)/)));
+
+  it('forbids framing, MIME sniffing and leaking full URLs on every path', () => {
+    expect(served).toMatchObject({ 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+    expect(directives['frame-ancestors']).toBe("'none'");
+  });
+
+  it('runs only the site\'s own scripts and names every external origin', () => {
+    expect(directives['script-src']).toBe("'self'");
+    expect(directives['default-src']).toBe("'self'");
+    for (const origin of directives['connect-src']!.split(' ').slice(1)) expect(origin).toMatch(/^(https|wss):\/\/[\w.-]+$/);
+  });
+
+  it('stops a deployment whose backend or Supabase origin the policy would block', () => {
+    const file = JSON.stringify(vercelContents);
+    const [, supabase, api] = directives['connect-src']!.split(' ') as [string, string, string];
+    expect(() => assertCspAllows(file, api + '/api', supabase)).not.toThrow();
+    expect(() => assertCspAllows(file, apiOrigin + '/api', supabase)).toThrow('https://api.example.test, wss://api.example.test');
+    expect(() => assertCspAllows('{"headers":[]}', api + '/api', supabase)).toThrow('connect-src');
   });
 });
 
