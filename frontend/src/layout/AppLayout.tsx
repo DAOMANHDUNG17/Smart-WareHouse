@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Avatar, Breadcrumb, Button, Drawer, Dropdown, Layout, Menu, Space, Tooltip } from 'antd';
 import { AppstoreOutlined, ArrowRightOutlined, HomeOutlined, DatabaseOutlined, DownOutlined,
   EnvironmentOutlined, HistoryOutlined, LeftOutlined, LogoutOutlined, MenuUnfoldOutlined, ReloadOutlined, RightOutlined,
-  ScanOutlined, SettingOutlined, TeamOutlined, AuditOutlined } from '@ant-design/icons';
+  ScanOutlined, SettingOutlined, TeamOutlined, AuditOutlined, AlertOutlined, ShoppingCartOutlined } from '@ant-design/icons';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { useMutation } from '../hooks/useResource';
@@ -48,6 +48,10 @@ function AppLayoutContent() {
       ...(canMove ? [{ key: '/stock-movement', icon: <ScanOutlined />, label: 'Nhập / xuất kho' }] : []),
       { key: '/transactions', icon: <HistoryOutlined />, label: 'Lịch sử giao dịch' },
     ] },
+    ...(admin ? [{ label: 'Trợ lý AI', items: [
+      { key: '/ai-alerts', icon: <AlertOutlined />, label: 'Cảnh báo bất thường' },
+      { key: '/ai-restock', icon: <ShoppingCartOutlined />, label: 'Gợi ý nhập hàng' },
+    ] }] : []),
     ...(admin ? [{ label: 'Quản trị', items: [
       { key: '/scan-points', icon: <EnvironmentOutlined />, label: 'Quản lý điểm quét' },
       { key: '/users', icon: <TeamOutlined />, label: 'Quản lý người dùng' },

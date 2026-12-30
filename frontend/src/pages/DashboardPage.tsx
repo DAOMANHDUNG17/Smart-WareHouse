@@ -10,6 +10,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { integer, roleLabels, timestamp } from '../lib/format';
 import { DataTable, ErrorNotice, MovementTag, PanelTitle, RefreshButton } from '../components/Common';
 import { TrendChart } from '../components/TrendChart';
+import { AiOverview } from '../components/AiOverview';
 import { WarehouseIllustration } from '../components/WarehouseIllustration';
 
 const utcToday = () => new Date().toISOString().slice(0,10);
@@ -35,6 +36,7 @@ export default function DashboardPage() {
       { label: 'Sản phẩm dưới ngưỡng', value: data?.low_stock.product_count, sub: 'Tồn < 10 đơn vị cơ sở / sản phẩm', icon: <WarningOutlined />, className: 'amber', link: '/inventory?tab=low-stock' },
     ].map(stat => <Col xs={24} md={8} key={stat.label}><Card className={`stat-card ${stat.className}`}><span className="stat-icon">{stat.icon}</span><div className="stat-copy"><span className="stat-label">{stat.label}</span>{dashboard.loading ? <Skeleton.Input active size="small" /> : <div className="stat-value">{stat.value === undefined ? '—' : integer(stat.value)}</div>}<span className="stat-sub">{stat.sub}</span></div><Link className="stat-link" to={stat.link} aria-label={`Xem ${stat.label}`}><ArrowRightOutlined /></Link></Card></Col>)}</Row>
     {data && data.products.missing_inventory !== '0' && <Alert type="warning" showIcon title={`${integer(data.products.missing_inventory)} sản phẩm chưa có bản ghi tồn kho; không được tính là tồn 0.`} style={{ marginBottom: 24 }} />}
+    {user?.role === 'ADMIN' && <AiOverview />}
     <div className="analytics-grid"><Card className="content-card chart-card"><PanelTitle title="Nhịp hoạt động kho" description="Số lượt giao dịch nhập và xuất — không cộng số lượng của các đơn vị khác nhau" extra={<><Select aria-label="Nhóm biểu đồ" value={granularity} onChange={setGranularity} options={[{value:'day',label:'Theo ngày'},{value:'month',label:'Theo tháng'}]} /><DatePicker.RangePicker allowClear={false} value={[dayjs(range.from),dayjs(range.to)]} format="DD/MM/YYYY" onChange={values => { if(values?.[0] && values[1]) { setRange({from: values[0].format('YYYY-MM-DD'),to: values[1].format('YYYY-MM-DD')}); setTopPage(p=>({...p,page:1})); } }} disabledDate={current => current.isBefore('0001-01-01')} /></>} />
       {dashboard.loading ? <Skeleton active paragraph={{rows:5}} /> : dashboard.data && <TrendChart rows={dashboard.data.trends} granularity={granularity} />}
       <details className="chart-details"><summary>Xem bảng số liệu chính xác · UTC</summary><Table<Trend> rowKey="period_start" size="small" scroll={{x:'max-content'}} pagination={{pageSize:10}} dataSource={dashboard.data?.trends ?? []} columns={[

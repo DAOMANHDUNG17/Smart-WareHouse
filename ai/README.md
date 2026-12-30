@@ -1,6 +1,6 @@
 # AI cho Smart Warehouse: phát hiện bất thường và dự báo nhập hàng
 
-Phần này là thí nghiệm trên **dữ liệu mô phỏng**. Nó chưa nối với backend và không đọc hay ghi database thật.
+Phần này là thí nghiệm trên **dữ liệu mô phỏng**. Nó không đọc hay ghi database thật. App dùng bản viết lại bằng TypeScript của cùng phương pháp, xem [`docs/AI_FEATURES.md`](../docs/AI_FEATURES.md).
 
 **Câu hỏi:** nếu kẻ xấu tạo giao dịch xuất giả để đẩy cao gợi ý nhập hàng, việc loại các giao dịch bị đánh dấu bất thường giúp được đến đâu?
 
