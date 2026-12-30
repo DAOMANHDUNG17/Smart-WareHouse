@@ -227,9 +227,9 @@ export class AiService implements OnModuleInit, OnModuleDestroy {
     this.insightAt = Date.now();
     const { data, events } = await this.restock(true);
     if (!events.length) throw new ConflictException('Trong 30 ngày tới không có sự kiện nào trong lịch để phân tích.');
-    const advice = await this.advisor.advise(data.filter(row => row.per_week > 0).map(row => ({ ...row, name: row.product_name, unit: row.base_unit })), events);
+    const { model, advice } = await this.advisor.advise(data.filter(row => row.per_week > 0).map(row => ({ ...row, name: row.product_name, unit: row.base_unit })), events);
     await this.database.query(`INSERT INTO public.ai_insights (id, created_at, model, advice) VALUES (1, now(), $1, $2::text::jsonb)
-      ON CONFLICT (id) DO UPDATE SET created_at = excluded.created_at, model = excluded.model, advice = excluded.advice`, [this.advisor.model, JSON.stringify(advice)]);
+      ON CONFLICT (id) DO UPDATE SET created_at = excluded.created_at, model = excluded.model, advice = excluded.advice`, [model, JSON.stringify(advice)]);
     return { data: { summary: advice.summary, suggestions: Object.keys(advice.items).length } };
   }
 }

@@ -60,18 +60,18 @@ export async function authorizedGet<T>(path: string, options: RequestOptions = {
   return (await response.json()) as T;
 }
 
-export async function authorizedPost<T>(path: string, body: object): Promise<T> {
-  return (await authorizedPostWithStatus<T>(path, body)).data;
+export async function authorizedPost<T>(path: string, body: object, patience?: number): Promise<T> {
+  return (await authorizedPostWithStatus<T>(path, body, patience)).data;
 }
 
-export async function authorizedPostWithStatus<T>(path: string, body: object): Promise<{ status: number; data: T }> {
+export async function authorizedPostWithStatus<T>(path: string, body: object, patience?: number): Promise<{ status: number; data: T }> {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw new ApiError(503, 'AUTH_UNAVAILABLE', 'Không thể đọc phiên đăng nhập.');
   if (!data.session) throw new ApiError(401, 'AUTHENTICATION_REQUIRED', 'Vui lòng đăng nhập.');
 
   const apiUrl = apiBaseUrl();
   const response = await monitoredFetch(`${apiUrl}${path}`, {
-    method: 'POST', write: true,
+    method: 'POST', write: true, patience,
     headers: {
       Authorization: `Bearer ${data.session.access_token}`,
       'Content-Type': 'application/json',

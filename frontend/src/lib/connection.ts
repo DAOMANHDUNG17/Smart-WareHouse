@@ -66,15 +66,15 @@ export function startConnectionMonitor(apiBaseUrl: string) {
 }
 
 /** fetch wrapper: classifies failures and slowness, never changes the request or response. */
-export async function monitoredFetch(input: string, init: RequestInit & { write?: boolean } = {}): Promise<Response> {
-  const { write, ...request } = init;
+export async function monitoredFetch(input: string, init: RequestInit & { write?: boolean; /** For work known to be slow: replaces the write limit, and slowness is not blamed on the network. */ patience?: number } = {}): Promise<Response> {
+  const { write, patience, ...request } = init;
   // Writes get a hard timeout so a flaky link cannot leave the confirm button spinning forever.
   // The stock-movement flow keeps the same UUID/payload, so retrying after a timeout cannot double-apply.
-  const signals = [request.signal, write ? AbortSignal.timeout(WRITE_TIMEOUT_MS) : undefined].filter((s): s is AbortSignal => !!s);
+  const signals = [request.signal, write || patience ? AbortSignal.timeout(patience ?? WRITE_TIMEOUT_MS) : undefined].filter((s): s is AbortSignal => !!s);
   const started = Date.now();
   try {
     const response = await fetch(input, { ...request, signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0] });
-    set(Date.now() - started > SLOW_REQUEST_MS ? 'unstable' : 'online');
+    set(Date.now() - started > (patience ?? SLOW_REQUEST_MS) ? 'unstable' : 'online');
     return response;
   } catch (error) {
     const aborted = error instanceof DOMException && error.name === 'AbortError' && request.signal?.aborted;

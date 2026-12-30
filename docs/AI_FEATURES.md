@@ -17,7 +17,7 @@ Chỉ ADMIN thấy phần này. AI chỉ đề xuất: không khóa tài khoản
 ## Bật phần AI
 
 1. Chạy [`docs/final/AI_MIGRATION.sql`](final/AI_MIGRATION.sql) trong Supabase SQL Editor. Chưa chạy thì app vẫn hiện kết quả nhưng không lưu được.
-2. Tùy chọn: đặt `AI_API_KEY` trên máy chủ backend (Render), không đặt ở frontend hay GitHub. Đổi nhà cung cấp bằng `AI_BASE_URL` và `AI_MODEL`, miễn là API tương thích OpenAI.
+2. Tùy chọn: đặt `AI_API_KEY` trên máy chủ backend (Render), không đặt ở frontend hay GitHub. Đổi nhà cung cấp bằng `AI_BASE_URL` và `AI_MODEL`, miễn là API tương thích OpenAI. `AI_MODEL` nhận nhiều mô hình cách nhau bằng dấu phẩy: mô hình đầu quá tải, quá chậm hoặc hết lượt thì app thử mô hình tiếp theo (mặc định `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`).
 
 ## Biện pháp bảo mật
 

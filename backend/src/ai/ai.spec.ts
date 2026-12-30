@@ -89,17 +89,29 @@ describe('external advice', () => {
   it('sends names and totals only, with the key in the header', async () => {
     const send = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ summary: 'Giấy trước', items: [item] }) } }] })));
     const extra = { ...product, user_id: '77', username: 'secret-user' };
-    expect((await service({ AI_API_KEY: 'k' }).advise([extra], events)).items.A4!.percent).toBe(25);
+    expect((await service({ AI_API_KEY: 'k' }).advise([extra], events)).advice.items.A4!.percent).toBe(25);
     const [url, options] = send.mock.calls[0]!;
     expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
     expect((options!.headers as Record<string, string>).Authorization).toBe('Bearer k');
     expect(options!.body).not.toMatch(/secret-user|"A4"|Bearer/);
   });
+  it('moves on to the next model when one is overloaded, but not when the key is refused', async () => {
+    const answer = JSON.stringify({ choices: [{ message: { content: JSON.stringify({ summary: 'Giấy trước', items: [item] }) } }] });
+    const send = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('{}', { status: 503 })).mockRejectedValueOnce(new DOMException('slow', 'TimeoutError')).mockResolvedValueOnce(new Response(answer));
+    expect(await service({ AI_API_KEY: 'k', AI_MODEL: 'one, two,three' }).advise([product], events)).toMatchObject({ model: 'three', advice: { summary: 'Giấy trước' } });
+    expect(send.mock.calls.map(([, options]) => JSON.parse(options!.body as string).model)).toEqual(['one', 'two', 'three']);
+    send.mockClear().mockImplementation(async () => new Response('{}', { status: 503 }));
+    await expect(service({ AI_API_KEY: 'k' }).advise([product], events)).rejects.toThrow('quá tải');
+    expect(send).toHaveBeenCalledTimes(3);
+    send.mockClear().mockImplementation(async () => new Response('{}', { status: 403 }));
+    await expect(service({ AI_API_KEY: 'k' }).advise([product], events)).rejects.toThrow('từ chối');
+    expect(send).toHaveBeenCalledTimes(1);
+  });
   it('explains a missing key, a used-up quota and a malformed answer', async () => {
     await expect(service({}).advise([product], events)).rejects.toThrow('Chưa cấu hình key AI');
-    const send = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('{}', { status: 429 }));
+    const send = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('{}', { status: 429 }));
     await expect(service({ AI_API_KEY: 'k' }).advise([product], events)).rejects.toThrow('hết lượt');
-    send.mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ message: { content: 'xin chào' } }] })));
+    send.mockImplementation(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'xin chào' } }] })));
     await expect(service({ AI_API_KEY: 'k' }).advise([product], events)).rejects.toThrow('không đúng định dạng');
   });
 });

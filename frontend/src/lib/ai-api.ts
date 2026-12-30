@@ -34,7 +34,8 @@ export const reviewAiAlert = (id: string, status: AlertStatus) => authorizedPatc
 export const getRestock = (excludeSuspects: boolean, options: RequestOptions = {}) => authorizedGet<Restock>(`/ai/restock?exclude_suspects=${excludeSuspects}`, options);
 export const updateRestock = (productId: string, excludeSuspects: boolean, change: RestockChange) =>
   authorizedPatch(`/ai/restock/${encodeURIComponent(productId)}?exclude_suspects=${excludeSuspects}`, change);
-export const refreshInsight = () => authorizedPost('/ai/insight', {});
+/** The backend tries several models for up to 38 s. */
+export const refreshInsight = () => authorizedPost('/ai/insight', {}, 45_000);
 
 export const alertKinds: Record<AlertKind, { label: string; advice: string }> = {
   ACCOUNT: { label: 'Nghi bị chiếm tài khoản', advice: 'Gọi xác nhận với người dùng, đặt lại mật khẩu nếu cần và kiểm kê các mặt hàng liên quan.' },

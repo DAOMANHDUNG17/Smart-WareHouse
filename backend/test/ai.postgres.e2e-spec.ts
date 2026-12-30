@@ -47,7 +47,7 @@ describePostgres('AI with isolated PostgreSQL', () => {
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(DatabaseService).useValue({ query: run(sql), relationExists: async (name: string) => (await sql`SELECT to_regclass(${name}) IS NOT NULL AS ok`)[0]!.ok,
         transaction: (fn: (query: ReturnType<typeof run>) => Promise<unknown>) => sql.begin(tx => fn(run(tx as unknown as typeof sql))) })
-      .overrideProvider(AdvisorService).useValue({ enabled: true, model: 'fixture-model', advise })
+      .overrideProvider(AdvisorService).useValue({ enabled: true, advise })
       .overrideProvider(JwtVerifierService).useValue({ verify: async () => authId }).compile();
     app = module.createNestApplication(); app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
@@ -79,6 +79,14 @@ describePostgres('AI with isolated PostgreSQL', () => {
     await patch(`alerts/${alert_id}`, { status: 'FALSE_ALARM' }).expect(200);
     expect((await get('restock')).data[0].quantity).toBe(raw.quantity);
     await patch(`alerts/${alert_id}`, { status: 'CONFIRMED' }).expect(200);
+  });
+  it('stores the advice together with the model that answered', async () => {
+    advise.mockResolvedValue({ model: 'backup-model', advice: { summary: 'Giấy trước', items: {} } });
+    // Seasons come from the calendar, so this only runs when one is near.
+    const season = (await get('restock')).events.length > 0;
+    await auth(request(app.getHttpServer()).post('/api/ai/insight')).expect(season ? 200 : 409);
+    if (season) expect((await get('restock')).insight).toMatchObject({ summary: 'Giấy trước', model: 'backup-model' });
+    await sql`DELETE FROM ai_insights`;
   });
   it('saves lead time, the stored advice and an approval computed by the server', async () => {
     const before = (await get('restock')).data[0].quantity;
