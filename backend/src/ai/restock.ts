@@ -29,7 +29,9 @@ export function planRestock(input: { sales: readonly Sale[]; stock: number; lead
   const past = sales.filter(sale => sale.at <= now && now - sale.at < MAX_WEEKS * WEEK);
   const oldest = past.reduce((low, sale) => Math.min(low, sale.at), now);
   // Whole seven-day windows ending now: neither a half-finished current week nor a partial first week drags the forecast down.
-  const count = past.length ? Math.max(1, Math.floor((now - oldest) / WEEK)) : 0;
+  const full = past.length ? Math.max(1, Math.floor((now - oldest) / WEEK)) : 0;
+  // Unless every sale is in that partial week: leaving it out would report no demand for a product that does sell.
+  const count = full && !past.some(sale => now - sale.at < full * WEEK) ? full + 1 : full;
   const weeks = Array.from({ length: count }, () => ({ clean: 0, suspect: 0 }));
   for (const sale of past) {
     const week = weeks[count - 1 - Math.floor((now - sale.at) / WEEK)];
@@ -53,5 +55,5 @@ export function planRestock(input: { sales: readonly Sale[]; stock: number; lead
   const activeDays = days.size / Math.min(4, count || 1);
   const pace = !past.length ? 'NONE' : soldShare < 0.75 ? 'SPARSE' : before.length === 4 && mean(recent) > mean(before) * 1.2 ? 'RISING' : activeDays >= 3 ? 'STEADY' : 'NORMAL';
   return { weeks, per_week: perWeek, adjusted_per_week: adjusted, safety, need, quantity: packs * pack.factor, packs, pack,
-    days_left: daysLeft, urgent: daysLeft !== null && daysLeft <= leadDays, enough_history: count >= 6, pace, active_days: Math.round(activeDays * 10) / 10 };
+    days_left: daysLeft, urgent: daysLeft !== null && daysLeft <= leadDays, enough_history: full >= 6, pace, active_days: Math.round(activeDays * 10) / 10 };
 }

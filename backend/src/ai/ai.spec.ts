@@ -62,6 +62,14 @@ describe('restock plan', () => {
     expect(planRestock(poisoned).quantity).toBe(45);
     expect(planRestock({ ...poisoned, excludeSuspects: false }).quantity).toBeGreaterThan(200);
   });
+  it('still sees demand when the only sale is older than the last whole week', () => {
+    for (const days of [3, 10, 20]) {
+      const plan = planRestock({ ...base, stock: 0, sales: [{ at: now - days * DAY, quantity: 30, suspect: false }] });
+      expect(plan.weeks.reduce((sum, week) => sum + week.clean, 0)).toBe(30);
+      expect(plan).toMatchObject({ enough_history: false });
+      expect(plan.quantity).toBeGreaterThan(0);
+    }
+  });
   it('orders nothing for a product that never sells', () => {
     expect(planRestock({ ...base, sales: [], stock: 0 })).toMatchObject({ quantity: 0, days_left: null, pace: 'NONE' });
   });
