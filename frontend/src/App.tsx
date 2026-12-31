@@ -17,6 +17,8 @@ const ScanPointsPage = lazy(() => import('./pages/ScanPointsPage'));
 const UsersPage = lazy(() => import('./pages/UsersPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage'));
+const AiAlertsPage = lazy(() => import('./pages/AiAlertsPage'));
+const AiRestockPage = lazy(() => import('./pages/AiRestockPage'));
 
 function ProtectedRoute({ roles }: { roles?: Role[] }) {
   const { user, ready, error, refresh } = useAuth();
@@ -40,6 +42,7 @@ export default function Application() {
       <Route element={<ProtectedRoute roles={['ADMIN','STAFF']} />}><Route path="stock-movement" element={<MovementPage />} /></Route>
       <Route element={<ProtectedRoute roles={['ADMIN']} />}><Route path="users" element={<UsersPage />} /></Route>
       <Route element={<ProtectedRoute roles={['ADMIN']} />}><Route path="audit-logs" element={<AuditLogsPage />} /></Route>
+      <Route element={<ProtectedRoute roles={['ADMIN']} />}><Route path="ai-alerts" element={<AiAlertsPage />} /><Route path="ai-restock" element={<AiRestockPage />} /></Route>
       <Route path="403" element={<ForbiddenPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Route></Route>

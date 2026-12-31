@@ -13,6 +13,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { UsersModule } from './users/users.module';
 import { AccountModule } from './account/account.module';
 import { AuditModule } from './audit/audit.module';
+import { AiModule } from './ai/ai.module';
 import { RealtimeModule } from './realtime/realtime.module';
 
 @Module({
@@ -32,6 +33,7 @@ import { RealtimeModule } from './realtime/realtime.module';
     DashboardModule,
     UsersModule,
     AccountModule,
+    AiModule,
   ],
 })
 export class AppModule {}

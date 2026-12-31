@@ -9,6 +9,14 @@ export function apiBaseUrl() {
   return apiUrl;
 }
 
+/** The AI endpoints answer with Vietnamese messages meant for the admin (missing key, quota used up, tables not created). */
+async function throwAiMessage(path: string, response: Response) {
+  if (!path.startsWith('/ai/') || ![404, 409, 503].includes(response.status)) return;
+  const payload = await response.json().catch(() => null) as { message?: unknown } | null;
+  if (typeof payload?.message === 'string') throw new ApiError(response.status, 'AI_ERROR', payload.message);
+  throw new ApiError(response.status, 'REQUEST_FAILED', 'Không tải được dữ liệu từ backend.');
+}
+
 export async function authorizedPut<T>(path: string, body: object): Promise<T> {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw new ApiError(503, 'AUTH_UNAVAILABLE', 'Không thể đọc phiên đăng nhập.');
@@ -39,6 +47,7 @@ export async function authorizedGet<T>(path: string, options: RequestOptions = {
     signal: options.signal,
   });
   if (!response.ok) {
+    await throwAiMessage(path, response);
     if (path === '/scan-points/my') {
       const payload = await response.json().catch(() => null) as { message?: unknown } | null;
       if (typeof payload?.message === 'string' && (response.status === 503 || response.status === 403 && /^(Tài khoản |Chưa được |Điểm quét )/u.test(payload.message))) throw new ApiError(response.status, 'ASSIGNED_SCAN_POINT_ERROR', payload.message);
@@ -51,18 +60,18 @@ export async function authorizedGet<T>(path: string, options: RequestOptions = {
   return (await response.json()) as T;
 }
 
-export async function authorizedPost<T>(path: string, body: object): Promise<T> {
-  return (await authorizedPostWithStatus<T>(path, body)).data;
+export async function authorizedPost<T>(path: string, body: object, patience?: number): Promise<T> {
+  return (await authorizedPostWithStatus<T>(path, body, patience)).data;
 }
 
-export async function authorizedPostWithStatus<T>(path: string, body: object): Promise<{ status: number; data: T }> {
+export async function authorizedPostWithStatus<T>(path: string, body: object, patience?: number): Promise<{ status: number; data: T }> {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw new ApiError(503, 'AUTH_UNAVAILABLE', 'Không thể đọc phiên đăng nhập.');
   if (!data.session) throw new ApiError(401, 'AUTHENTICATION_REQUIRED', 'Vui lòng đăng nhập.');
 
   const apiUrl = apiBaseUrl();
   const response = await monitoredFetch(`${apiUrl}${path}`, {
-    method: 'POST', write: true,
+    method: 'POST', write: true, patience,
     headers: {
       Authorization: `Bearer ${data.session.access_token}`,
       'Content-Type': 'application/json',
@@ -70,6 +79,7 @@ export async function authorizedPostWithStatus<T>(path: string, body: object): P
     body: JSON.stringify(body),
   });
   if (!response.ok) {
+    await throwAiMessage(path, response);
     const unitMessages: Record<string, string> = {
       'Product not found': 'PRODUCT_NOT_FOUND',
       'Product is inactive': 'PRODUCT_INACTIVE',
@@ -113,6 +123,7 @@ export async function authorizedPatch<T>(path: string, body: object): Promise<T>
     body: JSON.stringify(body),
   });
   if (!response.ok) {
+    await throwAiMessage(path, response);
     const payload = await response.json().catch(() => null) as { message?: unknown } | null;
     if (path === '/account/password' || /^\/users\/[1-9][0-9]*\/password$/.test(path)) {
       const detail = typeof payload?.message === 'string' ? payload.message

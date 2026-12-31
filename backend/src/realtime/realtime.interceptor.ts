@@ -13,6 +13,7 @@ const changedBy: Record<string, readonly Topic[] | undefined> = {
   'scan-points': ['scanPoints', 'audit'],
   users: ['users', 'audit'],
   account: ['audit'],
+  ai: ['ai'],
 };
 
 /** Announces every successful write. Runs after the handler resolved, i.e. after its transaction committed. */

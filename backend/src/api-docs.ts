@@ -9,6 +9,7 @@ export const apiTags = {
   history: '05 — Lịch sử giao dịch',
   scanPoints: '06 — Điểm quét & phân công',
   administration: '07 — Quản trị hệ thống',
+  ai: '08 — Trợ lý AI',
 } as const;
 
 export function createApiDocument(app: INestApplication) {
@@ -24,6 +25,7 @@ export function createApiDocument(app: INestApplication) {
     .addTag(apiTags.history, 'Lọc lịch sử và tra cứu giao dịch theo UUID.')
     .addTag(apiTags.scanPoints, 'Điểm quét và quyền sử dụng của từng tài khoản.')
     .addTag(apiTags.administration, 'Quản lý tài khoản và kiểm tra tình trạng dịch vụ.')
+    .addTag(apiTags.ai, 'Cảnh báo bất thường và gợi ý nhập hàng. AI chỉ đề xuất, ADMIN quyết định.')
     .build();
 
   return SwaggerModule.createDocument(app, config, { autoTagControllers: false });

@@ -62,7 +62,7 @@ describe('API (e2e)', () => {
       .expect({ status: 'ok', database: 'connected' });
   });
 
-  it('documents 28 operations including account passwords in seven groups and hides only the two diagnostic probes', () => {
+  it('documents 33 operations including account passwords and AI in eight groups and hides only the two diagnostic probes', () => {
     const document = createApiDocument(app);
     expect(document.tags?.map(tag => tag.name)).toEqual(Object.values(apiTags));
     expect(document.paths['/api/health/database']).toBeUndefined();
@@ -86,6 +86,7 @@ describe('API (e2e)', () => {
       [apiTags.history]: 1,
       [apiTags.scanPoints]: 5,
       [apiTags.administration]: 9,
+      [apiTags.ai]: 5,
     });
     const movements = document.paths['/api/stock-movements'].post;
     expect(movements?.responses).toEqual(expect.objectContaining({

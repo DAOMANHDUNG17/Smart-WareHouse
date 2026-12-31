@@ -2,7 +2,7 @@ import { apiBaseUrl } from './backend-api';
 import { supabase } from './supabase';
 
 /** Kinds of data the backend announces; must match Topic in backend/src/realtime/realtime-bus.service.ts. */
-export type Topic = 'products' | 'units' | 'stock' | 'scanPoints' | 'users' | 'audit';
+export type Topic = 'products' | 'units' | 'stock' | 'scanPoints' | 'users' | 'audit' | 'ai';
 
 const COALESCE_MS = 250;
 const RETRY_MS = 30_000;
